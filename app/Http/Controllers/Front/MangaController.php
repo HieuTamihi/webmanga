@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 class MangaController extends Controller
 {
     /**
-     * Homepage – most read and newest mangas, optionally filtered by ?genre=ID or ?status=KEY.
+     * Homepage – newest mangas slider and story list, optionally filtered by ?genre=ID or ?status=KEY.
      */
     public function index(Request $request)
     {
@@ -21,16 +21,16 @@ class MangaController extends Controller
         $status = $request->query('status');
         abort_if($status !== null && !(is_string($status) && isset(Manga::STATUSES[$status])), 404);
 
-        $ranking = $genre || $status ? collect() : Manga::orderByDesc('views')->latest()->take(5)->get();
-        $latest = ($genre ? $genre->mangas() : Manga::query())
+        $newest = $genre || $status ? collect() : Manga::latest()->take(12)->get();
+        $stories = ($genre ? $genre->mangas() : Manga::query())
             ->when($status, fn ($query) => $query->where('status', $status))
             ->withCount('chapters')
             ->latest()
             ->paginate(20)
             ->withQueryString()
-            ->fragment('latest');
+            ->fragment('stories');
 
-        return view('dashboard', compact('genre', 'status', 'ranking', 'latest'));
+        return view('dashboard', compact('genre', 'status', 'newest', 'stories'));
     }
 
     /**

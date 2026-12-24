@@ -45,17 +45,18 @@ class MangaTest extends TestCase
         $this->assertSame(0, $manga->fresh()->views);
     }
 
-    public function test_home_ranks_by_views_and_filters_by_status(): void
+    public function test_home_slides_newest_first_and_filters_by_status(): void
     {
-        $this->manga('Ít đọc', 'ongoing', 1);
-        $this->manga('Đọc nhiều', 'completed', 50);
-        $this->manga('Đọc vừa', 'ongoing', 10);
+        foreach (['Truyện cũ' => 'completed', 'Truyện giữa' => 'ongoing', 'Truyện mới' => 'ongoing'] as $title => $status) {
+            Manga::create(['title' => $title, 'status' => $status]);
+            $this->travel(1)->hours();
+        }
 
         $this->get('/')->assertOk()->assertViewHas(
-            'ranking',
-            fn ($ranking) => $ranking->pluck('title')->all() === ['Đọc nhiều', 'Đọc vừa', 'Ít đọc']
+            'newest',
+            fn ($newest) => $newest->pluck('title')->all() === ['Truyện mới', 'Truyện giữa', 'Truyện cũ']
         );
-        $this->get('/?status=completed')->assertOk()->assertSee('Đọc nhiều')->assertDontSee('Đọc vừa');
+        $this->get('/?status=completed')->assertOk()->assertSee('Truyện cũ')->assertDontSee('Truyện giữa');
         $this->get('/?status=khong-co')->assertNotFound();
     }
 
@@ -89,12 +90,5 @@ class MangaTest extends TestCase
         $this->assertSame([null, 'completed'], [$manga->author, $manga->status]);
 
         $this->put(route('admin.mangas.update', $manga), ['status' => 'sai'] + $data)->assertSessionHasErrors('status');
-    }
-
-    private function manga(string $title, string $status, int $views): void
-    {
-        $manga = new Manga(['title' => $title, 'status' => $status]);
-        $manga->views = $views;
-        $manga->save();
     }
 }

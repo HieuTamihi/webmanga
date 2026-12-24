@@ -293,13 +293,13 @@ html.dark .badge-upcoming { color: #CFC3F5; background: #2F2847; }
 
 .section-title { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; font-family: var(--font-title); font-size: 1.32rem; font-weight: 800; letter-spacing: -.01em; }
 .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border-strong), var(--border) 72%, transparent); }
-#latest { scroll-margin-top: calc(var(--header-h) + 20px); }
+#stories { scroll-margin-top: calc(var(--header-h) + 20px); }
 
 .empty-state { padding: 36px 20px; font-size: .9rem; color: var(--text-3); text-align: center; border: 1px dashed var(--border-strong); border-radius: 12px; }
 
 .cover-empty { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: var(--accent); background: var(--bg-subtle); }
 
-/* Bục truyện nổi bật */
+/* Slide truyện mới nhất */
 .featured {
     position: relative;
     margin-bottom: 32px;
@@ -316,37 +316,32 @@ html.dark .badge-upcoming { color: #CFC3F5; background: #2F2847; }
 .featured-eyebrow::before, .featured-eyebrow::after { content: ''; width: 26px; height: 1px; background: var(--primary-light); }
 .featured-head h1 { font-family: var(--font-title); font-size: 1.44rem; font-weight: 800; line-height: 1.4; }
 
-.podium { display: flex; align-items: flex-start; justify-content: center; gap: 34px; padding-bottom: 14px; }
-.podium-item { width: 150px; text-align: center; transform-origin: center bottom; transition: transform .28s cubic-bezier(.25, .8, .25, 1); }
-.podium-item.rank-1 { order: 2; width: 170px; transform: translateY(-6px); }
-.podium-item.rank-2 { order: 1; margin-top: 36px; transform: translateY(10px) rotate(-5.5deg); }
-.podium-item.rank-3 { order: 3; margin-top: 36px; transform: translateY(10px) rotate(5.5deg); }
-.podium-item.rank-1:hover { transform: translateY(-12px) scale(1.03); }
-.podium-item.rank-2:hover { transform: rotate(-2deg) scale(1.03); }
-.podium-item.rank-3:hover { transform: rotate(2deg) scale(1.03); }
-.podium-num { margin-bottom: 8px; font-family: var(--font-title); font-size: .86rem; font-weight: 800; letter-spacing: .08em; color: var(--text-3); }
-.rank-1 .podium-num { color: var(--pastel-text); }
-.podium-cover { aspect-ratio: 3 / 4; margin-bottom: 10px; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-sm); }
-.rank-1 .podium-cover { border: 2px solid var(--primary); box-shadow: 0 12px 26px rgba(var(--glow), .22); }
-.podium-cover img { width: 100%; height: 100%; object-fit: cover; }
-.podium-title { font-family: var(--font-title); font-size: .94rem; font-weight: 800; line-height: 1.32; }
-.podium-meta { margin-top: 2px; font-size: .76rem; color: var(--text-2); }
+.slider-controls { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 16px; }
+.slider-btn { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; color: var(--pastel-text); background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 50%; transition: var(--ease); }
+.slider-btn:hover:not(:disabled) { color: var(--on-primary); background: var(--primary); }
+.slider-btn:disabled { opacity: .4; cursor: default; }
+.slider-controls:has(.swiper-button-lock) { display: none; }
+.slider-dots { display: flex; align-items: center; justify-content: center; width: auto !important; }
+.slider-dots .swiper-pagination-bullet { width: 8px; height: 8px; margin: 0 4px; background: var(--border-strong); border-radius: 99px; opacity: 1; transition: width .25s ease; }
+.slider-dots .swiper-pagination-bullet-active { width: 22px; background: var(--accent); }
 
-.podium .view-count { margin-top: 5px; padding: 1px 8px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; }
-.rank-list .podium-meta { display: flex; flex-wrap: wrap; gap: 0 8px; }
+.newest-slider { padding: 8px 0 4px; cursor: grab; }
+.newest-slider:active { cursor: grabbing; }
+.newest-slider .swiper-slide { width: 170px; }
+.slide-card { display: block; text-align: center; -webkit-user-drag: none; user-select: none; }
+.slide-card img { -webkit-user-drag: none; }
+.slide-cover { position: relative; aspect-ratio: 3 / 4; margin-bottom: 10px; overflow: hidden; background: var(--bg-subtle); border: 2px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-sm); transition: border-color .3s ease, box-shadow .3s ease; }
+.slide-cover img { width: 100%; height: 100%; object-fit: cover; }
+.slide-title { font-family: var(--font-title); font-size: .94rem; font-weight: 800; line-height: 1.32; }
+.slide-author { margin-top: 2px; overflow: hidden; font-size: .76rem; color: var(--text-2); text-overflow: ellipsis; white-space: nowrap; }
+.slide-card .view-count { margin-top: 5px; padding: 1px 8px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; }
+/* Kiểu băng chuyền: truyện ở giữa nổi bật, hai bên thu nhỏ và mờ dần ở mép */
+.newest-slider.is-carousel { -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+.newest-slider.is-carousel .slide-card { transform: scale(.86); transition: transform .3s ease; }
+.newest-slider.is-carousel .swiper-slide-active .slide-card { transform: none; }
+.newest-slider.is-carousel .swiper-slide-active .slide-cover, .slide-card:hover .slide-cover { border-color: var(--primary); box-shadow: var(--shadow-md); }
 
-.podium-title, .story-title, .rank-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-
-.rank-list { display: none; }
-.rank-item { display: flex; align-items: center; gap: 12px; margin-top: 9px; padding: 10px 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; }
-.rank-item:first-child { border: 1.5px solid var(--primary-light); box-shadow: var(--shadow-md); }
-.rank-num { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 28px; height: 28px; font-family: var(--font-title); font-size: .84rem; font-weight: 800; color: var(--pastel-text); background: var(--pastel); border-radius: 8px; }
-.rank-thumb { flex-shrink: 0; width: 46px; height: 62px; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; }
-.rank-item:first-child .rank-thumb { width: 60px; height: 80px; }
-.rank-thumb img { width: 100%; height: 100%; object-fit: cover; }
-.rank-info { flex: 1; min-width: 0; }
-.rank-title { font-family: var(--font-title); font-size: .96rem; font-weight: 800; line-height: 1.32; }
-.rank-item > .icon { color: var(--text-3); }
+.slide-title, .story-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 /* Lưới truyện */
 .story-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 20px; }
@@ -485,8 +480,8 @@ html[data-reader="paper"] .reader-nav .btn-primary { color: #fff; background: #8
 @media (max-width: 640px) {
     .featured { padding: 20px 14px 16px; }
     .featured-head { margin-bottom: 14px; }
-    .podium { display: none; }
-    .rank-list { display: block; }
+    .featured { padding-right: 0; padding-left: 0; }
+    .newest-slider .swiper-slide { width: 176px; }
     .story-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 
     .card { padding: 22px 16px; }

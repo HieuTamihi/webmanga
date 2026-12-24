@@ -6,56 +6,59 @@
     };
 @endphp
 <x-site-layout :title="$heading" sidebar>
-    @if ($ranking->isNotEmpty())
+    @if ($newest->isNotEmpty())
+        @push('styles')
+            <link rel="stylesheet" href="{{ asset('vendor/swiper/swiper-bundle.min.css') }}">
+        @endpush
+        @push('scripts')
+            <script src="{{ asset('vendor/swiper/swiper-bundle.min.js') }}"></script>
+        @endpush
+
         <section class="featured">
             <div class="featured-head">
-                <span class="featured-eyebrow">Đọc nhiều nhất</span>
-                <h1>Bảng xếp hạng</h1>
+                <span class="featured-eyebrow">Vừa lên kệ</span>
+                <h1>Truyện mới nhất</h1>
             </div>
 
-            {{-- Máy tính: bục 3 truyện --}}
-            <div class="podium">
-                @foreach ($ranking->take(3) as $manga)
-                    <a href="{{ route('manga.show', $manga) }}" class="podium-item rank-{{ $loop->iteration }}">
-                        <div class="podium-num">0{{ $loop->iteration }}</div>
-                        <div class="podium-cover"><x-manga-cover :manga="$manga" :lazy="false" /></div>
-                        <div class="podium-title">{{ $manga->title }}</div>
-                        @if ($manga->author)
-                            <div class="podium-meta">{{ $manga->author }}</div>
-                        @endif
-                        <x-view-count :manga="$manga" />
-                    </a>
-                @endforeach
+            <div class="swiper newest-slider" id="newest-slider" aria-label="Truyện mới nhất">
+                <div class="swiper-wrapper">
+                    @foreach ($newest as $manga)
+                        <div class="swiper-slide">
+                            <a href="{{ route('manga.show', $manga) }}" class="slide-card">
+                                <div class="slide-cover">
+                                    <x-manga-cover :manga="$manga" :lazy="false" />
+                                    <x-status-badge :manga="$manga" class="cover-status" />
+                                </div>
+                                <div class="slide-title">{{ $manga->title }}</div>
+                                @if ($manga->author)
+                                    <div class="slide-author">{{ $manga->author }}</div>
+                                @endif
+                                <x-view-count :manga="$manga" />
+                            </a>
+                        </div>
+                    @endforeach
+                </div>
             </div>
 
-            {{-- Điện thoại: danh sách dọc --}}
-            <div class="rank-list">
-                @foreach ($ranking as $manga)
-                    <a href="{{ route('manga.show', $manga) }}" class="rank-item">
-                        <span class="rank-num">0{{ $loop->iteration }}</span>
-                        <span class="rank-thumb"><x-manga-cover :manga="$manga" /></span>
-                        <span class="rank-info">
-                            <span class="rank-title">{{ $manga->title }}</span>
-                            <span class="podium-meta">{{ $manga->author }} <x-view-count :manga="$manga" /></span>
-                        </span>
-                        <x-icon name="right" class="icon-sm" />
-                    </a>
-                @endforeach
+            <div class="slider-controls">
+                <button type="button" class="slider-btn" id="slider-prev"><x-icon name="left" /></button>
+                <div class="slider-dots" id="slider-dots"></div>
+                <button type="button" class="slider-btn" id="slider-next"><x-icon name="right" /></button>
             </div>
         </section>
     @endif
 
-    <section id="latest">
+    <section id="stories">
         @if ($heading)
             <a href="{{ route('home') }}" class="back-pill">← Danh sách truyện</a>
         @endif
-        <h2 class="section-title">{{ $heading ?? 'Mới nhất' }}</h2>
+        <h2 class="section-title">{{ $heading ?? 'Danh sách truyện' }}</h2>
 
-        @if ($latest->isEmpty())
+        @if ($stories->isEmpty())
             <div class="empty-state">{{ $heading ? 'Chưa có truyện nào ở mục này.' : 'Chưa có truyện nào.' }}</div>
         @else
             <div class="story-grid">
-                @foreach ($latest as $manga)
+                @foreach ($stories as $manga)
                     <a href="{{ route('manga.show', $manga) }}" class="story-card">
                         <div class="story-cover">
                             <x-manga-cover :manga="$manga" />
@@ -68,7 +71,7 @@
                     </a>
                 @endforeach
             </div>
-            {{ $latest->links('front.pagination') }}
+            {{ $stories->links('front.pagination') }}
         @endif
     </section>
 </x-site-layout>

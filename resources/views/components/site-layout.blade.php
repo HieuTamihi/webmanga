@@ -35,6 +35,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@400;600&family=Nunito:wght@400;700;800&display=swap">
+    @stack('styles')
     <link rel="stylesheet" href="{{ $asset('css/site.css') }}">
 </head>
 
@@ -67,7 +68,7 @@
             </a>
 
             <nav class="header-nav" aria-label="Điều hướng chính">
-                <a href="{{ route('home') }}#latest" class="nav-link"><x-icon name="clock" class="icon-sm" />Mới nhất</a>
+                <a href="{{ route('home') }}#stories" class="nav-link"><x-icon name="book" class="icon-sm" />Danh sách truyện</a>
                 @if ($genres->isNotEmpty())
                     <div class="dropdown">
                         <button type="button" @class(['nav-link', 'active' => $activeGenre]) id="genre-toggle"
@@ -147,6 +148,7 @@
         </main>
     </div>
 
+    @stack('scripts')
     <script src="{{ $asset('js/site.js') }}"></script>
 </body>
 

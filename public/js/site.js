@@ -108,6 +108,41 @@
         setSidebar(false);
     });
 
+    /* ---------- Slide truyện mới nhất ---------- */
+    const slider = $('#newest-slider');
+    if (slider && window.Swiper) {
+        // Đủ truyện thì chạy vòng tròn với truyện mới nhất ở giữa, ít truyện thì xếp hàng bình thường
+        // (Swiper cần số truyện đang thấy cộng thêm một nửa để nối vòng; mỗi slide rộng 170 + 16px)
+        const visible = Math.ceil(Math.min(Math.max(screen.width, screen.height), 1110) / 186) + 1;
+        const carousel = $$('.swiper-slide', slider).length >= visible + Math.ceil(visible / 2) + 1;
+        slider.classList.toggle('is-carousel', carousel);
+        // Firefox: không kéo link/ảnh ra ngoài khi đang lướt
+        slider.addEventListener('dragstart', (event) => event.preventDefault());
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        new Swiper(slider, {
+            slidesPerView: 'auto',
+            spaceBetween: 16,
+            loop: carousel,
+            centeredSlides: carousel,
+            centerInsufficientSlides: true,
+            speed: calm ? 0 : 500,
+            // Tự lướt mỗi 5 giây; rê chuột vào thì tạm dừng, người xem tự lướt xong thì đếm lại từ đầu
+            autoplay: calm ? false : { delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true },
+            mousewheel: { forceToAxis: true },
+            keyboard: { enabled: true },
+            navigation: { prevEl: '#slider-prev', nextEl: '#slider-next' },
+            pagination: { el: '#slider-dots', clickable: true },
+            a11y: {
+                prevSlideMessage: 'Truyện trước',
+                nextSlideMessage: 'Truyện sau',
+                firstSlideMessage: 'Đang ở truyện đầu tiên',
+                lastSlideMessage: 'Đang ở truyện cuối cùng',
+                paginationBulletMessage: 'Tới truyện {{index}}',
+                slideLabelMessage: '{{index}} / {{slidesLength}}',
+            },
+        });
+    }
+
     /* ---------- Hiệu ứng nền ---------- */
     const canvas = $('#site-effect');
     if (canvas) {
