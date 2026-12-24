@@ -21,7 +21,10 @@
                         <th class="p-2 border">#</th>
                         <th class="p-2 border">Ảnh bìa</th>
                         <th class="p-2 border">Tiêu đề</th>
+                        <th class="p-2 border">Tác giả</th>
                         <th class="p-2 border">Thể loại</th>
+                        <th class="p-2 border">Trạng thái</th>
+                        <th class="p-2 border">Lượt đọc</th>
                         <th class="p-2 border">Hành động</th>
                     </tr>
                 </thead>
@@ -34,10 +37,13 @@
                                 <img src="{{ $manga->cover }}" alt="cover" class="h-16 w-12 object-cover">
                             </td>
                             <td class="p-2 border">{{ $manga->title }}</td>
+                            <td class="p-2 border">{{ $manga->author }}</td>
                             <td class="p-2 border">
                                 {{ $manga->genres->pluck('name')->join(', ') }}
                             </td>
-                            <td class="p-2 border space-x-2">
+                            <td class="p-2 border whitespace-nowrap">{{ $manga->status_label }}</td>
+                            <td class="p-2 border text-right">{{ number_format($manga->views, 0, ',', '.') }}</td>
+                            <td class="p-2 border space-x-2 whitespace-nowrap">
                                 <a href="{{ route('admin.mangas.edit', $manga) }}"
                                     class="px-3 py-1 bg-yellow-500 text-white rounded">Sửa</a>
                                 <form action="{{ route('admin.mangas.destroy', $manga) }}" method="POST" class="inline"
@@ -50,7 +56,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="p-4 text-center">Chưa có truyện nào.</td>
+                            <td colspan="8" class="p-4 text-center">Chưa có truyện nào.</td>
                         </tr>
                     @endforelse
                 </tbody>

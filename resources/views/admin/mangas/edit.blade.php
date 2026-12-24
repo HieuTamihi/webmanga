@@ -11,6 +11,7 @@
             <input type="text" name="title" class="w-full border rounded p-2" value="{{ old('title', $manga->title) }}" required>
             @error('title')<p class="text-red-600 text-sm">{{ $message }}</p>@enderror
         </div>
+        @include('admin.mangas._author-status')
         <div class="mb-4">
             <label class="block font-semibold mb-1">Mô tả</label>
             <textarea name="description" class="w-full border rounded p-2" rows="4">{{ old('description', $manga->description) }}</textarea>

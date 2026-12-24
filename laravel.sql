@@ -87,9 +87,12 @@ CREATE TABLE `genre_manga` (
 CREATE TABLE `mangas` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `title` varchar(255) NOT NULL,
+  `author` varchar(255) DEFAULT NULL,
   `description` text DEFAULT NULL,
   `cover` varchar(255) DEFAULT NULL,
   `file_path` varchar(255) DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'ongoing',
+  `views` bigint(20) UNSIGNED NOT NULL DEFAULT 0,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -121,7 +124,8 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (8, '2025_08_09_091700_create_genre_manga_table', 1),
 (9, '2025_08_09_093000_create_chapters_table', 1),
 (10, '2025_08_09_093100_create_pages_table', 1),
-(11, '2025_08_09_094950_drop_genre_id_from_mangas_table', 1);
+(11, '2025_08_09_094950_drop_genre_id_from_mangas_table', 1),
+(12, '2026_12_24_000000_add_author_status_views_to_mangas_table', 2);
 
 -- --------------------------------------------------------
 
@@ -243,7 +247,9 @@ ALTER TABLE `genre_manga`
 -- Chỉ mục cho bảng `mangas`
 --
 ALTER TABLE `mangas`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `mangas_status_index` (`status`),
+  ADD KEY `mangas_views_index` (`views`);
 
 --
 -- Chỉ mục cho bảng `migrations`
@@ -323,7 +329,7 @@ ALTER TABLE `mangas`
 -- AUTO_INCREMENT cho bảng `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT cho bảng `pages`

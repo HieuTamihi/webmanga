@@ -14,23 +14,10 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-use App\Models\Manga;
+use App\Http\Controllers\Front\MangaController as FrontManga;
 
-Route::get('/', function () {
-    $setting = \App\Models\Setting::first();
-    $genres = \App\Models\Genre::all();
-    $featured = Manga::latest()->take(8)->get();
-    $latest = Manga::latest()->paginate(20);
-    return view('dashboard', compact('setting', 'genres','featured','latest'));
-});
-
-Route::get('/dashboard', function () {
-    $setting = \App\Models\Setting::first();
-    $genres = \App\Models\Genre::all();
-    $featured = Manga::latest()->take(8)->get();
-    $latest = Manga::latest()->paginate(20);
-    return view('dashboard', compact('setting', 'genres','featured','latest'));
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/', [FrontManga::class, 'index'])->name('home');
+Route::get('/dashboard', [FrontManga::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -41,9 +28,8 @@ Route::middleware('auth')->group(function () {
 require __DIR__ . '/auth.php';
 
 // Public site routes
-use App\Http\Controllers\Front\MangaController as FrontManga;
 Route::get('/manga/{manga}', [FrontManga::class, 'show'])->name('manga.show');
-Route::get('/manga/{manga}/chapter/{chapter}', [FrontManga::class, 'read'])->name('manga.read');
+Route::get('/manga/{manga}/chapter/{chapter}', [FrontManga::class, 'read'])->scopeBindings()->name('manga.read');
 Route::get('/search', [FrontManga::class, 'search'])->name('search');
 
 // Admin routes

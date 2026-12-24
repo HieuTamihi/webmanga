@@ -8,6 +8,7 @@ use App\Models\Chapter;
 use App\Models\Page;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Google\Client;
@@ -42,6 +43,8 @@ class MangaController extends Controller
     {
         $request->validate([
             'title' => 'required|string|max:255',
+            'author' => 'nullable|string|max:255',
+            'status' => ['required', Rule::in(array_keys(Manga::STATUSES))],
             'description' => 'nullable|string',
             'cover_url' => 'required|url',
             'genres' => 'required|array',
@@ -58,6 +61,8 @@ class MangaController extends Controller
         // Tạo manga
         $manga = Manga::create([
             'title'       => $request->title,
+            'author'      => $request->author,
+            'status'      => $request->status,
             'description' => $request->description,
             'cover'       => $coverUrl,
         ]);
@@ -112,6 +117,8 @@ class MangaController extends Controller
     {
         $request->validate([
             'title' => 'required|string|max:255',
+            'author' => 'nullable|string|max:255',
+            'status' => ['required', Rule::in(array_keys(Manga::STATUSES))],
             'description' => 'nullable|string',
             'cover_url' => 'required|url',
             'genres' => 'required|array',
@@ -124,6 +131,8 @@ class MangaController extends Controller
         $manga->update([
             'cover'       => $coverUrl,
             'title'       => $request->title,
+            'author'      => $request->author,
+            'status'      => $request->status,
             'description' => $request->description,
         ]);
 

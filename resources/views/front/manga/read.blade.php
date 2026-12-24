@@ -1,160 +1,92 @@
-<x-header-component />
+@php
+    $chapterName = 'Chương ' . $chapter->number . ($chapter->title ? ': ' . $chapter->title : '');
+@endphp
+<x-site-layout :title="$chapterName . ' - ' . $manga->title" reader>
+    <x-slot:back>
+        <a href="{{ route('manga.show', $manga) }}" class="icon-btn" aria-label="Quay về trang truyện"
+            title="Quay về trang truyện"><x-icon name="left" /></a>
+    </x-slot:back>
 
-<body class="bg-beige dark:bg-charcoal font-sans transition-colors duration-200">
-    <div id="app" class="flex flex-col">
-        <!-- Chapter Navigation -->
-        <div class="sticky top-16 z-40 bg-white/80 dark:bg-navy/80 backdrop-blur-sm py-2 shadow-sm ui-element">
-            <div class="container mx-auto px-4 flex items-center justify-between">
-                @if ($prev)
-                    <a href="{{ route('manga.read', [$manga->id, $prev->id]) }}"
-                        class="px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center hover:bg-gray-200 dark:hover:bg-gray-600 transition">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                        </svg>
-                        Trước
-                    </a>
-                @else
-                    <span class="px-4 py-2 text-gray-400 dark:text-gray-500 cursor-not-allowed">Trước</span>
-                @endif
-                <div class="relative">
-                    <button id="chapter-dropdown-btn"
-                        class="px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center hover:bg-gray-200 dark:hover:bg-gray-600 transition">
-                        <span>Chương {{ $chapter->number }}</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
-                    <div id="chapter-dropdown"
-                        class="hidden absolute left-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg z-50">
-                        <div class="max-h-96 overflow-y-auto py-1">
-                            @foreach ($chapters as $c)
-                                <a href="{{ route('manga.read', [$manga->id, $c->id]) }}"
-                                    class="block px-4 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 {{ $c->id == $chapter->id ? 'font-semibold bg-gray-100 dark:bg-gray-700' : '' }}">
-                                    Chương {{ $c->number }}
-                                </a>
-                            @endforeach
-                        </div>
-                    </div>
+    <div class="read-progress" aria-hidden="true"><div id="read-progress"></div></div>
+
+    <article class="reader" id="reader">
+        <div class="reader-toolbar">
+            @if ($chapter->content)
+                <div class="tb-field">
+                    <span class="tb-label">Cỡ chữ</span>
+                    <button type="button" class="tb-btn" data-size-step="-1" aria-label="Giảm cỡ chữ">A-</button>
+                    <button type="button" class="tb-btn" id="reader-size" title="Đặt lại cỡ chữ">18px</button>
+                    <button type="button" class="tb-btn" data-size-step="1" aria-label="Tăng cỡ chữ">A+</button>
                 </div>
-                @if ($next)
-                    <a href="{{ route('manga.read', [$manga->id, $next->id]) }}"
-                        class="px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center hover:bg-gray-200 dark:hover:bg-gray-600 transition">
-                        Tiếp
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                        </svg>
-                    </a>
-                @else
-                    <span class="px-4 py-2 text-gray-400 dark:text-gray-500 cursor-not-allowed">Next</span>
-                @endif
+                <div class="tb-field">
+                    <label class="tb-label" for="reader-font">Font</label>
+                    <select class="tb-select" id="reader-font">
+                        <option value="'Be Vietnam Pro', sans-serif">Be Vietnam Pro</option>
+                        <option value="'Nunito', sans-serif">Nunito</option>
+                        <option value="'Lora', serif">Lora</option>
+                    </select>
+                </div>
+            @endif
+            <div class="tb-field">
+                <span class="tb-label">Nền</span>
+                <button type="button" class="tb-btn" data-reader-theme="light">Sáng</button>
+                <button type="button" class="tb-btn" data-reader-theme="paper">Giấy</button>
+                <button type="button" class="tb-btn" data-reader-theme="dark">Tối</button>
             </div>
+            <button type="button" class="tb-btn" data-toc-open><x-icon name="list" class="icon-sm" />Mục lục</button>
         </div>
+
+        <header class="reader-head">
+            <a href="{{ route('manga.show', $manga) }}" class="reader-story">{{ $manga->title }}</a>
+            <h1>{{ $chapterName }}</h1>
+        </header>
+
+        @if ($chapter->content)
+            <div class="reader-text">{{ $chapter->content }}</div>
+        @endif
+
+        @if ($chapter->pages->isNotEmpty())
+            <div class="reader-pages">
+                @foreach ($chapter->pages as $page)
+                    <img src="{{ $page->image_path }}" alt="Trang {{ $page->page_number }}"
+                        @if ($loop->index > 1) loading="lazy" @endif>
+                @endforeach
+            </div>
+        @elseif (!$chapter->content)
+            <p class="reader-empty">Chương này chưa có nội dung.</p>
+        @endif
+
+        <nav class="reader-nav" aria-label="Chuyển chương">
+            @if ($prev)
+                <a href="{{ route('manga.read', [$manga, $prev]) }}" class="btn btn-outline" rel="prev">Chương trước</a>
+            @else
+                <span class="btn btn-outline is-disabled">Chương trước</span>
+            @endif
+            <button type="button" class="btn btn-soft" data-toc-open aria-label="Mục lục"><x-icon name="list" class="icon-sm" /></button>
+            @if ($next)
+                <a href="{{ route('manga.read', [$manga, $next]) }}" class="btn btn-primary" rel="next">Chương sau</a>
+            @else
+                <span class="btn btn-primary is-disabled">Chương sau</span>
+            @endif
+        </nav>
+    </article>
+
+    <div class="scroll-floats">
+        <button type="button" id="scroll-top" aria-label="Lên đầu chương"><x-icon name="up" class="icon-sm" /></button>
+        <button type="button" id="scroll-bottom" aria-label="Xuống cuối chương"><x-icon name="down" class="icon-sm" /></button>
     </div>
 
-    <!-- Comic Content -->
-    <main class="flex-grow container mx-auto px-4 py-6">
-        <div class="space-y-6">
-            @if ($chapter->content)
-                <p class="whitespace-pre-line leading-relaxed bg-white/60 dark:bg-gray-800/60 p-4 rounded-lg shadow">
-                    {{ $chapter->content }}
-                </p>
-            @endif
-            @foreach ($chapter->pages as $page)
-                <div class="fade-in">
-                    <img src="{{ $page->image_path }}" alt="Trang {{ $page->page_number }}" class="comic-image">
-                </div>
+    <dialog class="drawer" id="toc" aria-label="Mục lục">
+        <div class="drawer-head">
+            Mục lục
+            <button type="button" class="icon-btn" id="toc-close" aria-label="Đóng"><x-icon name="close" /></button>
+        </div>
+        <div class="drawer-body">
+            @foreach ($chapters as $item)
+                <a href="{{ route('manga.read', [$manga, $item]) }}" @class(['chapter-row', 'active' => $item->is($chapter)])>
+                    <span>Chương {{ $item->number }}{{ $item->title ? ': ' . $item->title : '' }}</span>
+                </a>
             @endforeach
         </div>
-    </main>
-
-    <!-- Bottom Chapter Navigation -->
-    <div class="bottom-16 bg-white/80 dark:bg-navy/80 backdrop-blur-sm py-3 shadow-sm ui-element">
-        <div class="container mx-auto px-4 flex items-center justify-center space-x-4">
-            @if ($prev)
-                <a href="{{ route('manga.read', [$manga->id, $prev->id]) }}"
-                    class="px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition">Previous
-                    Chapter</a>
-            @else
-                <span class="px-4 py-2 text-gray-400 dark:text-gray-500 cursor-not-allowed">Trước</span>
-            @endif
-            @if ($next)
-                <a href="{{ route('manga.read', [$manga->id, $next->id]) }}"
-                    class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition">Tiếp</a>
-            @else
-                <span class="px-4 py-2 text-gray-400 dark:text-gray-500 cursor-not-allowed">Tiếp</span>
-            @endif
-
-        </div>
-    </div>
-    </div>
-
-    <script>
-        // Chapter dropdown
-        const chapterDropdownBtn = document.getElementById('chapter-dropdown-btn');
-        const chapterDropdown = document.getElementById('chapter-dropdown');
-
-        chapterDropdownBtn.addEventListener('click', function() {
-            chapterDropdown.classList.toggle('hidden');
-        });
-
-        // Close dropdown when clicking outside
-        document.addEventListener('click', function(event) {
-            if (!chapterDropdownBtn.contains(event.target) && !chapterDropdown.contains(event.target)) {
-                chapterDropdown.classList.add('hidden');
-            }
-        });
-
-        // Mobile swipe navigation
-        let touchStartX = 0;
-        let touchEndX = 0;
-
-        document.querySelectorAll('.touch-controls').forEach(control => {
-            control.addEventListener('touchstart', function(e) {
-                touchStartX = e.changedTouches[0].screenX;
-            }, false);
-
-            control.addEventListener('touchend', function(e) {
-                touchEndX = e.changedTouches[0].screenX;
-                handleSwipe();
-            }, false);
-        });
-
-        function handleSwipe() {
-            const threshold = 50; // Minimum swipe distance
-            const action = Math.abs(touchEndX - touchStartX) > threshold ?
-                (touchEndX < touchStartX ? 'next' : 'prev') :
-                null;
-
-            if (action) {
-                console.log(`Navigating to ${action} chapter`);
-                // In a real app, this would trigger chapter navigation
-            }
-        }
-
-        // Lazy loading for images (would be implemented with actual image sources)
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const img = entry.target;
-                    img.src = img.dataset.src;
-                    observer.unobserve(img);
-                }
-            });
-        });
-
-        document.querySelectorAll('img[data-src]').forEach(img => {
-            observer.observe(img);
-        });
-
-        // Smooth scroll to top when changing chapters
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth'
-        });
-    </script>
-</body>
-
-</html>
+    </dialog>
+</x-site-layout>
