@@ -5,28 +5,9 @@
 
     /* ---------- Sáng / tối ---------- */
     $('#theme-toggle')?.addEventListener('click', () => {
-        const dark = root.classList.toggle('dark');
-        localStorage.setItem('theme', dark ? 'dark' : 'light');
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('theme', root.dataset.theme);
     });
-
-    /* ---------- Menu trái trên điện thoại ---------- */
-    const sidebar = $('#sidebar');
-    const backdrop = $('#sidebar-backdrop');
-    const menuButton = $('#sidebar-open');
-    const setSidebar = (open) => {
-        sidebar.classList.toggle('open', open);
-        backdrop.hidden = !open;
-        menuButton?.setAttribute('aria-expanded', open);
-    };
-    menuButton?.addEventListener('click', () => {
-        setSidebar(true);
-        $('#sidebar-close').focus();
-    });
-    $('#sidebar-close').addEventListener('click', () => {
-        setSidebar(false);
-        menuButton?.focus();
-    });
-    backdrop.addEventListener('click', () => setSidebar(false));
 
     /* ---------- Menu thể loại ---------- */
     const genreButton = $('#genre-toggle');
@@ -105,15 +86,14 @@
         if (event.key !== 'Escape') return;
         searchResults.hidden = true;
         setGenres(false);
-        setSidebar(false);
     });
 
     /* ---------- Slide truyện mới nhất ---------- */
     const slider = $('#newest-slider');
     if (slider && window.Swiper) {
         // Đủ truyện thì chạy vòng tròn với truyện mới nhất ở giữa, ít truyện thì xếp hàng bình thường
-        // (Swiper cần số truyện đang thấy cộng thêm một nửa để nối vòng; mỗi slide rộng 170 + 16px)
-        const visible = Math.ceil(Math.min(Math.max(screen.width, screen.height), 1110) / 186) + 1;
+        // (Swiper cần số truyện đang thấy cộng thêm một nửa để nối vòng; mỗi slide rộng 200 + 16px)
+        const visible = Math.ceil(Math.min(Math.max(screen.width, screen.height), 1200) / 216) + 1;
         const carousel = $$('.swiper-slide', slider).length >= visible + Math.ceil(visible / 2) + 1;
         slider.classList.toggle('is-carousel', carousel);
         // Firefox: không kéo link/ảnh ra ngoài khi đang lướt
@@ -124,7 +104,6 @@
             spaceBetween: 16,
             loop: carousel,
             centeredSlides: carousel,
-            centerInsufficientSlides: true,
             speed: calm ? 0 : 500,
             // Tự lướt mỗi 5 giây; rê chuột vào thì tạm dừng, người xem tự lướt xong thì đếm lại từ đầu
             autoplay: calm ? false : { delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true },
@@ -146,6 +125,7 @@
     /* ---------- Hiệu ứng nền ---------- */
     const canvas = $('#site-effect');
     if (canvas) {
+        const effectSelect = $('#effect-select');
         const context = canvas.getContext('2d');
         const effects = {
             leaves: { count: 16, colors: ['#E9C46A', '#F3D98B', '#DDA94B'], size: [6, 10], speed: [.5, 1.1] },
@@ -212,7 +192,7 @@
             current = effects[name] ? name : 'off';
             cancelAnimationFrame(frame);
             context.clearRect(0, 0, innerWidth, innerHeight);
-            $$('.effect-btn').forEach((button) => button.setAttribute('aria-pressed', button.dataset.effect === current));
+            effectSelect.value = current;
             if (current === 'off') return;
             const { count, colors, size, speed } = effects[current];
             items = Array.from({ length: innerWidth < 640 ? Math.ceil(count / 2) : count }, () => ({
@@ -232,12 +212,11 @@
 
         resize();
         addEventListener('resize', resize);
-        $$('.effect-btn').forEach((button) => button.addEventListener('click', () => {
-            localStorage.setItem('effect', button.dataset.effect);
-            setEffect(button.dataset.effect);
-        }));
-        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        setEffect(localStorage.getItem('effect') ?? (reducedMotion ? 'off' : 'petals'));
+        effectSelect.addEventListener('change', () => {
+            localStorage.setItem('siteEffect', effectSelect.value);
+            setEffect(effectSelect.value);
+        });
+        setEffect(localStorage.getItem('siteEffect'));
     }
 
     /* ---------- Trang đọc ---------- */
@@ -247,9 +226,9 @@
     const markPressed = (theme) => $$('[data-reader-theme]').forEach((button) => {
         button.setAttribute('aria-pressed', button.dataset.readerTheme === theme);
     });
-    markPressed(root.dataset.reader);
+    markPressed(root.dataset.theme);
     $$('[data-reader-theme]').forEach((button) => button.addEventListener('click', () => {
-        root.dataset.reader = button.dataset.readerTheme;
+        root.dataset.theme = button.dataset.readerTheme;
         localStorage.setItem('readerTheme', button.dataset.readerTheme);
         markPressed(button.dataset.readerTheme);
     }));
@@ -283,20 +262,30 @@
         });
     }
 
+    const settings = $('#reader-settings');
+    document.addEventListener('click', (event) => {
+        if (!settings.contains(event.target)) settings.open = false;
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') settings.open = false;
+    });
+
     const drawer = $('#toc');
-    $$('[data-toc-open]').forEach((button) => button.addEventListener('click', () => {
+    $('#toc-open').addEventListener('click', () => {
         drawer.showModal();
         $('.active', drawer)?.scrollIntoView({ block: 'center' });
-    }));
+    });
     $('#toc-close').addEventListener('click', () => drawer.close());
     drawer.addEventListener('click', (event) => {
         if (event.target === drawer) drawer.close();
     });
 
     const progress = $('#read-progress');
+    const toTop = $('#to-top');
     const updateProgress = () => {
         const total = root.scrollHeight - innerHeight;
         progress.style.transform = `scaleX(${total > 0 ? Math.min(scrollY / total, 1) : 1})`;
+        toTop.hidden = scrollY < innerHeight;
     };
     updateProgress();
     addEventListener('scroll', updateProgress, { passive: true });
@@ -304,6 +293,5 @@
     // Ảnh tải xong làm trang dài ra nên phải tính lại
     new ResizeObserver(updateProgress).observe(reader);
 
-    $('#scroll-top').addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
-    $('#scroll-bottom').addEventListener('click', () => scrollTo({ top: root.scrollHeight, behavior: 'smooth' }));
+    toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
 })();

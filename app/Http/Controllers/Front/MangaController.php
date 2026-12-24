@@ -24,7 +24,7 @@ class MangaController extends Controller
         $newest = $genre || $status ? collect() : Manga::latest()->take(12)->get();
         $stories = ($genre ? $genre->mangas() : Manga::query())
             ->when($status, fn ($query) => $query->where('status', $status))
-            ->withCount('chapters')
+            ->withMax('chapters', 'number')
             ->latest()
             ->paginate(20)
             ->withQueryString()
