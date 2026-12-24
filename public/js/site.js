@@ -113,10 +113,10 @@
     if (canvas) {
         const context = canvas.getContext('2d');
         const effects = {
-            leaves: { count: 16, colors: ['#8CCFA8', '#B9DDA0', '#6DBFB8'], size: [6, 10], speed: [.5, 1.1] },
+            leaves: { count: 16, colors: ['#E9C46A', '#F3D98B', '#DDA94B'], size: [6, 10], speed: [.5, 1.1] },
             petals: { count: 18, colors: ['#F7C6D6', '#F3AFC6', '#FBDDE6'], size: [4, 8], speed: [.4, .9] },
-            bubbles: { count: 16, colors: ['#6CD9EA', '#A5E6F0'], size: [4, 13], speed: [-.8, -.3] },
-            snow: { count: 40, colors: ['#FFFFFF', '#CFEAF5'], size: [1.5, 3.5], speed: [.4, 1] },
+            bubbles: { count: 16, colors: ['#EFC94C', '#F6DD8C'], size: [4, 13], speed: [-.8, -.3] },
+            snow: { count: 40, colors: ['#FFFFFF', '#EBDDB0'], size: [1.5, 3.5], speed: [.4, 1] },
         };
         const random = (min, max) => min + Math.random() * (max - min);
         let current = 'off';
