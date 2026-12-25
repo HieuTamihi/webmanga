@@ -1,0 +1,82 @@
+/* Giao diện trang quản trị. Mọi luật nằm trong .admin để ưu tiên hơn các class Tailwind */
+.admin { --bg: #FBF5E6; --card: #FFFFFF; --line: #EADDB8; --soft: #FFF3CC; --primary: #F2C53A; --text: #2F260E; --text-2: #6B5F3F; --side: #33290F;
+    display: flex; min-height: 100vh; font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: var(--text); background: var(--bg); }
+.admin h1, .admin h2, .admin h3, .admin .side-brand { font-family: 'Lexend', 'Be Vietnam Pro', sans-serif; }
+.admin :focus-visible { outline: 2px solid #A87708; outline-offset: 2px; }
+
+.admin .side { position: sticky; top: 0; flex-shrink: 0; width: 248px; height: 100vh; padding: 18px 14px; overflow-y: auto; color: #EFE4C4; background: var(--side); }
+.admin .side-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; font-size: 1.15rem; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
+.admin .side-brand img { width: 44px; height: 44px; object-fit: contain; border-radius: 8px; }
+.admin .side nav { display: grid; gap: 4px; }
+.admin .side nav a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; font-weight: 500; white-space: nowrap; border-radius: 10px; }
+.admin .side nav a:hover { background: rgba(255, 255, 255, .09); }
+.admin .side nav a.active { font-weight: 600; color: #33290F; background: var(--primary); }
+.admin .side svg { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.admin .main { flex: 1; min-width: 0; }
+.admin .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 28px; background: var(--primary); }
+.admin .topbar h1 { font-size: 1.2rem; font-weight: 700; }
+.admin .topbar form { display: flex; align-items: center; gap: 12px; }
+.admin .topbar button { padding: 6px 14px; font-weight: 600; background: rgba(255, 255, 255, .6); border-radius: 8px; }
+.admin .topbar button:hover { background: #fff; }
+.admin .content { padding: 28px; }
+
+.admin .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.admin label { color: var(--text); }
+.admin input:not([type="checkbox"]):not([type="file"]), .admin select, .admin textarea { width: 100%; padding: 9px 12px; color: inherit; background: #fff; border: 1px solid #CDB878; border-radius: 9px; }
+.admin input[type="number"] { min-width: 88px; }
+.admin input:not([type="checkbox"]):focus, .admin select:focus, .admin textarea:focus { border-color: #A87708; outline: 2px solid #F6DD93; outline-offset: 0; box-shadow: none; }
+.admin input[type="checkbox"] { accent-color: #A87708; color: #A87708; }
+.admin input[type="file"] { width: 100%; max-width: 100%; padding: 8px; background: #FFFAEB; border: 2px dashed #DDC478; border-radius: 10px; }
+.admin input[type="file"]::file-selector-button { margin-right: 12px; padding: 7px 14px; font-weight: 600; color: #3F3003; background: var(--primary); border: 0; border-radius: 8px; cursor: pointer; }
+
+.admin .btn { display: inline-flex; align-items: center; justify-content: center; padding: 9px 18px; font-weight: 600; line-height: 1.35; white-space: nowrap; border-radius: 9px; transition: background .15s ease; }
+.admin .btn-sm { padding: 5px 12px; font-size: .9rem; }
+.admin .btn-primary { color: #3F3003; background: var(--primary); }
+.admin .btn-primary:hover { background: #E2B21F; }
+.admin .btn-plain { color: var(--text); background: #F1E6C6; }
+.admin .btn-plain:hover { background: #E6D7A9; }
+.admin .btn-edit { color: #1D4B73; background: #D9EAF7; }
+.admin .btn-edit:hover { background: #C2DCF0; }
+.admin .btn-danger { color: #96271A; background: #FBDFD9; }
+.admin .btn-danger:hover { color: #fff; background: #B93A29; }
+.admin .btn:disabled { opacity: .5; cursor: default; }
+
+.admin table { width: 100%; border-collapse: collapse; }
+.admin th { padding: 11px 12px; font-size: .86rem; font-weight: 600; text-align: left; color: #5B4405; background: var(--soft); border: 0; white-space: nowrap; }
+.admin th:first-child { border-radius: 9px 0 0 9px; }
+.admin th:last-child { border-radius: 0 9px 9px 0; }
+.admin td { padding: 11px 12px; border: 0; border-bottom: 1px solid var(--line); }
+.admin tbody tr:hover { background: #FFFBEF; }
+.admin td img { border-radius: 6px; }
+
+.admin .note { margin-bottom: 16px; padding: 11px 15px; border-radius: 10px; }
+.admin .note-ok { color: #17573A; background: #DBF3E4; }
+.admin .note-warn { color: #6B4B00; background: #FFEBAF; }
+.admin .note-error { color: #8C2417; background: #FCE0DA; }
+
+.admin .chip { display: inline-block; padding: 2px 10px; font-size: .84rem; font-weight: 600; border-radius: 7px; white-space: nowrap; }
+.admin .chip-ongoing { color: #6B4B00; background: #FFE9A6; }
+.admin .chip-completed { color: #17573A; background: #D3F0DE; }
+.admin .chip-upcoming { color: #4D3E84; background: #E6E0F9; }
+
+.admin .hello { display: flex; align-items: center; gap: 18px; margin-bottom: 24px; }
+.admin .hello img { width: 92px; }
+.admin .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 28px; }
+.admin .stat { display: block; padding: 18px 20px; border-radius: 14px; }
+.admin .stat b { display: block; font-family: 'Lexend', sans-serif; font-size: 2.1rem; line-height: 1.2; }
+.admin .stat-1 { color: #5B4405; background: #FFE08A; }
+.admin .stat-2 { color: #17573A; background: #C4EBD3; }
+.admin .stat-3 { color: #1D4B73; background: #C9E2F5; }
+.admin .stat-4 { color: #4D3E84; background: #DDD5F6; }
+.admin a.stat:hover { filter: brightness(.96); }
+
+@media (max-width: 800px) {
+    .admin { display: block; }
+    .admin .side { position: static; width: auto; height: auto; padding: 12px 14px; }
+    .admin .side-brand { padding-bottom: 10px; }
+    .admin .side nav { display: flex; overflow-x: auto; }
+    .admin .topbar { padding: 10px 16px; }
+    .admin .topbar .who { display: none; }
+    .admin .content { padding: 16px; }
+}

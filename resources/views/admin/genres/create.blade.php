@@ -1,14 +1,14 @@
 @extends('admin.layout')
 
-@section('title', 'Add Genre')
+@section('title', 'Thể loại')
 
 @section('content')
-    <h2 class="text-2xl font-bold mb-6">Add Genre</h2>
+    <h2 class="text-2xl font-bold mb-6">Thêm thể loại</h2>
 
-    <form action="{{ route('admin.genres.store') }}" method="POST" class="bg-white p-6 rounded shadow w-full max-w-lg">
+    <form action="{{ route('admin.genres.store') }}" method="POST" class="card p-6 w-full max-w-lg">
         @csrf
         <div class="mb-4">
-            <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+            <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Tên thể loại</label>
             <input type="text" name="name" id="name" value="{{ old('name') }}" required
                 class="w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
             @error('name')
@@ -17,8 +17,8 @@
         </div>
 
         <div class="flex items-center space-x-2">
-            <a href="{{ route('admin.genres.index') }}" class="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300">Back</a>
-            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Save</button>
+            <a href="{{ route('admin.genres.index') }}" class="btn btn-plain">Quay lại</a>
+            <button type="submit" class="btn btn-primary">Lưu</button>
         </div>
     </form>
 @endsection

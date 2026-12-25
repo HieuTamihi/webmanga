@@ -1,7 +1,7 @@
 @extends('admin.layout')
 
 @section('content')
-<div class="max-w-4xl mx-auto bg-white p-6 rounded shadow">
+<div class="card max-w-4xl mx-auto p-6">
     <h1 class="text-2xl font-bold mb-6">Thêm truyện mới</h1>
     <form action="{{ route('admin.mangas.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
@@ -17,8 +17,11 @@
             @error('description')<p class="text-red-600 text-sm">{{ $message }}</p>@enderror
         </div>
         <div class="mb-4">
-            <label class="block font-semibold mb-1">URL ảnh bìa</label>
-            <input type="url" name="cover_url" class="w-full border rounded p-2" placeholder="https://drive.google.com/..." required>
+            <label class="block font-semibold mb-1" for="cover_file">Ảnh bìa</label>
+            <input type="file" id="cover_file" name="cover_file" accept="image/*" class="mb-2 block w-full border rounded p-2">
+            @error('cover_file')<p class="text-red-600 text-sm">{{ $message }}</p>@enderror
+            <label class="block mb-1">Hoặc dán link ảnh</label>
+            <input type="url" name="cover_url" class="w-full border rounded p-2" placeholder="https://drive.google.com/..." value="{{ old('cover_url') }}">
             @error('cover_url')<p class="text-red-600 text-sm">{{ $message }}</p>@enderror
         </div>
         <div class="mb-4">
@@ -34,14 +37,15 @@
             @error('genres')<p class="text-red-600 text-sm">{{ $message }}</p>@enderror
         </div>
         <hr class="my-6">
-        <h2 class="text-xl font-bold mb-4">Thông tin chương đầu</h2>
+        <h2 class="text-xl font-bold mb-2">Chương đầu (tuỳ chọn)</h2>
+        <p class="mb-4">Để trống số chương nếu muốn tải cả thư mục ảnh. Lưu truyện xong sẽ sang trang chọn thư mục.</p>
         <div class="mb-4">
             <label class="block font-semibold mb-1">Số chương</label>
-            <input type="number" name="chapter_number" class="w-full border rounded p-2" value="1" min="1" required>
+            <input type="number" name="chapter_number" class="w-full border rounded p-2" value="{{ old('chapter_number') }}" min="1">
         </div>
         <div class="mb-4">
             <label class="block font-semibold mb-1">Tiêu đề chương</label>
-            <input type="text" name="chapter_title" class="w-full border rounded p-2" value="Chương 1" required>
+            <input type="text" name="chapter_title" class="w-full border rounded p-2" value="{{ old('chapter_title') }}">
         </div>
         <div class="mb-4">
             <label class="block font-semibold mb-1">Nội dung chữ (tuỳ chọn)</label>
@@ -52,7 +56,7 @@
             <textarea name="page_urls" rows="6" class="w-full border rounded p-2" placeholder="https://drive.google.com/uc?id=..."></textarea>
             @error('page_urls')<p class="text-red-600 text-sm">{{ $message }}</p>@enderror
         </div>
-        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">Lưu truyện</button>
+        <button type="submit" class="btn btn-primary">Lưu truyện</button>
     </form>
 </div>
 @endsection

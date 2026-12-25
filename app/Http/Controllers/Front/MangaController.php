@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Manga;
 use App\Models\Chapter;
 use App\Models\Genre;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -24,13 +25,20 @@ class MangaController extends Controller
         $newest = $genre || $status ? collect() : Manga::latest()->take(12)->get();
         $stories = ($genre ? $genre->mangas() : Manga::query())
             ->when($status, fn ($query) => $query->where('status', $status))
-            ->withMax('chapters', 'number')
             ->latest()
             ->paginate(20)
             ->withQueryString()
             ->fragment('stories');
 
-        return view('dashboard', compact('genre', 'status', 'newest', 'stories'));
+        Manga::loadLatestChapters($stories->getCollection());
+
+        $rankings = [
+            'day' => Manga::mostRead('day'),
+            'month' => Manga::mostRead('month'),
+            'year' => Manga::mostRead('year'),
+        ];
+
+        return view('dashboard', compact('genre', 'status', 'newest', 'stories', 'rankings'));
     }
 
     /**
@@ -39,7 +47,32 @@ class MangaController extends Controller
     public function show(Manga $manga)
     {
         $manga->load('genres', 'chapters');
-        return view('front.manga.show', compact('manga'));
+        $comments = $this->comments($manga);
+
+        return view('front.manga.show', compact('manga', 'comments'));
+    }
+
+    /**
+     * Privacy policy; the text is edited in the admin.
+     */
+    public function privacy()
+    {
+        return view('front.privacy', ['privacy' => Setting::privacyText()]);
+    }
+
+    /**
+     * About page; the text is edited in the admin.
+     */
+    public function about()
+    {
+        return view('front.about', [
+            'about' => Setting::aboutText(),
+            'stats' => [
+                'truyện' => Manga::count(),
+                'chương' => Chapter::count(),
+                'lượt đọc' => (int) Manga::sum('views'),
+            ],
+        ]);
     }
 
     /**
@@ -55,7 +88,18 @@ class MangaController extends Controller
         // previous/next chapter ids
         $prev = $manga->chapters()->where('number', '<', $chapter->number)->orderByDesc('number')->first();
         $next = $manga->chapters()->where('number', '>', $chapter->number)->orderBy('number')->first();
-        return view('front.manga.read', compact('manga', 'chapter', 'prev', 'next', 'chapters'));
+        $comments = $this->comments($chapter);
+        return view('front.manga.read', compact('manga', 'chapter', 'prev', 'next', 'chapters', 'comments'));
+    }
+
+    /**
+     * Newest comments first: all of a manga, or only those of one chapter.
+     */
+    private function comments(Manga|Chapter $target)
+    {
+        return $target->comments()->with('user', 'chapter:id,manga_id,number')->latest('id')
+            ->paginate(15, ['*'], 'trang-binh-luan')
+            ->fragment('binh-luan');
     }
 
     /**
@@ -68,8 +112,7 @@ class MangaController extends Controller
             return;
         }
         $request->session()->put($key, true);
-        // Lượt đọc không phải là một lần cập nhật truyện nên giữ nguyên updated_at
-        Manga::withoutTimestamps(fn () => $manga->increment('views'));
+        $manga->addView();
     }
 
     /**

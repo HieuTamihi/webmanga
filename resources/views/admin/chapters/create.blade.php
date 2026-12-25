@@ -1,7 +1,7 @@
 @extends('admin.layout')
 
 @section('content')
-<div class="max-w-3xl mx-auto bg-white p-6 rounded shadow">
+<div class="card max-w-3xl mx-auto p-6">
     <h1 class="text-2xl font-bold mb-6">Thêm chương mới cho truyện: {{ $manga->title }}</h1>
     <form action="{{ route('admin.chapters.store', $manga) }}" method="POST">
         @csrf
@@ -25,8 +25,8 @@
             <textarea name="page_urls" rows="6" class="w-full border rounded p-2" placeholder="https://drive.google.com/file/d/...">{{ old('page_urls') }}</textarea>
             @error('page_urls')<p class="text-red-600 text-sm">{{ $message }}</p>@enderror
         </div>
-        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">Lưu chương</button>
-        <a href="{{ route('admin.mangas.edit', $manga) }}" class="ml-2 px-4 py-2 bg-gray-600 text-white rounded">Huỷ</a>
+        <button type="submit" class="btn btn-primary">Lưu chương</button>
+        <a href="{{ route('admin.mangas.edit', $manga) }}" class="btn btn-plain ml-2">Huỷ</a>
     </form>
 </div>
 @endsection

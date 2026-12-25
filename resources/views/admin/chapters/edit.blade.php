@@ -1,7 +1,7 @@
 @extends('admin.layout')
 
 @section('content')
-<div class="max-w-4xl mx-auto bg-white p-6 rounded shadow">
+<div class="card max-w-4xl mx-auto p-6">
     <h1 class="text-2xl font-bold mb-6">Chỉnh sửa chương</h1>
     <form action="{{ route('admin.chapters.update', [$manga, $chapter]) }}" method="POST" enctype="multipart/form-data">
         @csrf
@@ -26,8 +26,7 @@
         <div class="grid grid-cols-3 gap-4 mb-4">
             @foreach($chapter->pages as $page)
                 <div class="relative">
-                    @php($src = Str::startsWith($page->image_path,'http') ? $page->image_path : Storage::url($page->image_path))
-                    <img src="{{ $src }}" class="object-cover h-40 w-full rounded" alt="page">
+                    <img src="{{ $page->url }}" loading="lazy" class="object-cover h-40 w-full rounded" alt="page">
                     <label class="absolute top-1 right-1 bg-white rounded p-1 shadow">
                         <input type="checkbox" name="delete_pages[]" value="{{ $page->id }}"> Xoá
                     </label>
@@ -36,8 +35,9 @@
         </div>
 
         <div class="mb-6">
-            <label class="block font-semibold mb-1">Thêm ảnh trang mới</label>
+            <label class="block font-semibold mb-1">Thêm ảnh trang mới (mỗi lần tối đa {{ ini_get('max_file_uploads') }} ảnh)</label>
             <input type="file" name="pages[]" multiple accept="image/*">
+            @error('pages.*')<p class="text-red-600 text-sm">{{ $message }}</p>@enderror
             @error('pages')<p class="text-red-600 text-sm">{{ $message }}</p>@enderror
         </div>
 
@@ -47,8 +47,8 @@
             @error('page_urls')<p class="text-red-600 text-sm">{{ $message }}</p>@enderror
         </div>
 
-        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">Cập nhật chương</button>
-        <a href="{{ route('admin.mangas.edit', $manga) }}" class="ml-2 px-4 py-2 bg-gray-600 text-white rounded">Quay lại truyện</a>
+        <button type="submit" class="btn btn-primary">Cập nhật chương</button>
+        <a href="{{ route('admin.mangas.edit', $manga) }}" class="btn btn-plain ml-2">Quay lại truyện</a>
     </form>
 </div>
 @endsection

@@ -70,7 +70,7 @@
         @if ($chapter->pages->isNotEmpty())
             <div class="reader-pages">
                 @foreach ($chapter->pages as $page)
-                    <img src="{{ $page->image_path }}" alt="Trang {{ $page->page_number }}"
+                    <img src="{{ $page->url }}" alt="Trang {{ $page->page_number }}"
                         @if ($loop->index > 1) loading="lazy" @endif>
                 @endforeach
             </div>
@@ -89,6 +89,8 @@
             </a>
         @endif
     </nav>
+
+    <x-comments :manga="$manga" :chapter="$chapter" :comments="$comments" />
 
     <button type="button" class="to-top" id="to-top" aria-label="Lên đầu chương" title="Lên đầu chương" hidden><x-icon name="up" /></button>
 

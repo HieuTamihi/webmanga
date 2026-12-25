@@ -125,7 +125,10 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (9, '2025_08_09_093000_create_chapters_table', 1),
 (10, '2025_08_09_093100_create_pages_table', 1),
 (11, '2025_08_09_094950_drop_genre_id_from_mangas_table', 1),
-(12, '2026_12_24_000000_add_author_status_views_to_mangas_table', 2);
+(12, '2026_12_24_000000_add_author_status_views_to_mangas_table', 2),
+(13, '2026_12_26_000000_add_comments_rankings_and_uploads', 3),
+(14, '2026_12_26_100000_add_chapter_id_to_comments_table', 4),
+(15, '2026_12_26_200000_add_privacy_to_settings_table', 5);
 
 -- --------------------------------------------------------
 
@@ -183,6 +186,9 @@ CREATE TABLE `settings` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `site_title` varchar(255) DEFAULT NULL,
   `logo` varchar(255) DEFAULT NULL,
+  `about` text DEFAULT NULL,
+  `privacy` text DEFAULT NULL,
+  `drive_refresh_token` text DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -199,6 +205,7 @@ CREATE TABLE `users` (
   `email` varchar(255) NOT NULL,
   `email_verified_at` timestamp NULL DEFAULT NULL,
   `password` varchar(255) NOT NULL,
+  `is_admin` tinyint(1) NOT NULL DEFAULT 0,
   `remember_token` varchar(100) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
@@ -329,7 +336,7 @@ ALTER TABLE `mangas`
 -- AUTO_INCREMENT cho bảng `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- AUTO_INCREMENT cho bảng `pages`
@@ -377,6 +384,43 @@ ALTER TABLE `genre_manga`
 --
 ALTER TABLE `pages`
   ADD CONSTRAINT `pages_chapter_id_foreign` FOREIGN KEY (`chapter_id`) REFERENCES `chapters` (`id`) ON DELETE CASCADE;
+
+--
+-- Bảng thêm bởi 2026_12_26_000000_add_comments_rankings_and_uploads
+--
+
+UPDATE `users` SET `is_admin` = 1;
+
+CREATE TABLE `comments` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `manga_id` bigint(20) UNSIGNED NOT NULL,
+  `chapter_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `user_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `name` varchar(50) NOT NULL,
+  `body` text DEFAULT NULL,
+  `sticker` varchar(30) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `comments_manga_id_foreign` (`manga_id`),
+  KEY `comments_user_id_foreign` (`user_id`),
+  KEY `comments_chapter_id_foreign` (`chapter_id`),
+  CONSTRAINT `comments_chapter_id_foreign` FOREIGN KEY (`chapter_id`) REFERENCES `chapters` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `comments_manga_id_foreign` FOREIGN KEY (`manga_id`) REFERENCES `mangas` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `comments_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `manga_daily_views` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `manga_id` bigint(20) UNSIGNED NOT NULL,
+  `date` date NOT NULL,
+  `views` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `manga_daily_views_manga_id_date_unique` (`manga_id`,`date`),
+  KEY `manga_daily_views_date_index` (`date`),
+  CONSTRAINT `manga_daily_views_manga_id_foreign` FOREIGN KEY (`manga_id`) REFERENCES `mangas` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

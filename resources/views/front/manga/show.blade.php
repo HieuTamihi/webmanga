@@ -20,6 +20,7 @@
                     @endif
                     <span>{{ $chapters->count() }} chương</span>
                     <span>{{ number_format($manga->views, 0, ',', '.') }} lượt đọc</span>
+                    <a href="#binh-luan">{{ $comments->total() }} bình luận</a>
                 </div>
                 @if ($manga->genres->isNotEmpty())
                     <div class="tag-list">
@@ -54,6 +55,7 @@
 
         <section>
             <h2>Danh sách chương</h2>
+            <div class="chapter-list">
             @forelse ($chapters as $chapter)
                 <a href="{{ route('manga.read', [$manga, $chapter]) }}" class="chapter-row">
                     <b>Chương {{ $chapter->number }}</b>
@@ -65,6 +67,9 @@
             @empty
                 <p class="empty-state">Truyện chưa có chương nào.</p>
             @endforelse
+            </div>
         </section>
     </div>
+
+    <x-comments :manga="$manga" :comments="$comments" />
 </x-site-layout>

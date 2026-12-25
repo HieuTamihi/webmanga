@@ -13,16 +13,33 @@
         @endpush
 
         <section class="newest">
+            <div class="newest-backdrop" id="newest-backdrop" aria-hidden="true"></div>
             <div class="container">
                 <div class="newest-head">
                     <h1>Truyện mới nhất</h1>
-                    <div class="slider-controls">
+                    <div class="slider-controls" @if ($newest->count() === 1) hidden @endif>
                         <div class="slider-dots" id="slider-dots"></div>
                         <button type="button" class="slider-btn" id="slider-prev"><x-icon name="left" /></button>
                         <button type="button" class="slider-btn" id="slider-next"><x-icon name="right" /></button>
                     </div>
                 </div>
 
+                @if ($newest->count() === 1)
+                    {{-- Mới có một truyện thì giới thiệu hẳn truyện đó thay cho slide --}}
+                    @php($only = $newest->first())
+                    <div class="spotlight">
+                        <a href="{{ route('manga.show', $only) }}" class="slide-card"><x-manga-cover :manga="$only" :lazy="false" /></a>
+                        <div>
+                            <x-manga-status :manga="$only" />
+                            <h2>{{ $only->title }}</h2>
+                            @if ($only->author)
+                                <p>{{ $only->author }}</p>
+                            @endif
+                            <p class="spotlight-text">{{ $only->description }}</p>
+                            <a href="{{ route('manga.show', $only) }}" class="btn btn-primary">Xem truyện</a>
+                        </div>
+                    </div>
+                @else
                 <div class="swiper newest-slider" id="newest-slider" aria-label="Truyện mới nhất">
                     <div class="swiper-wrapper">
                         @foreach ($newest as $manga)
@@ -43,11 +60,14 @@
                         @endforeach
                     </div>
                 </div>
+                @endif
             </div>
         </section>
     @endif
 
-    <section class="container stories" id="stories">
+
+    <div class="container home-columns">
+    <section class="stories" id="stories">
         <div class="stories-head">
             <h2>
                 {{ $genre->name ?? 'Danh sách truyện' }}
@@ -64,19 +84,37 @@
         </div>
 
         @if ($stories->isEmpty())
-            <p class="empty-state">{{ $title ? 'Chưa có truyện nào ở mục này.' : 'Chưa có truyện nào.' }}</p>
+            <p class="empty-state"><x-duck name="hong" /> {{ $title ? 'Chưa có truyện nào ở mục này.' : 'Chưa có truyện nào.' }}</p>
         @else
             <div class="story-grid">
                 @foreach ($stories as $manga)
-                    <a href="{{ route('manga.show', $manga) }}" class="story">
-                        <div class="story-cover"><x-manga-cover :manga="$manga" /></div>
+                    <article class="story">
+                        <a href="{{ route('manga.show', $manga) }}">
+                        <div class="story-cover">
+                            <x-manga-cover :manga="$manga" />
+                        </div>
                         <h3 class="story-title">{{ $manga->title }}</h3>
-                        <p class="story-chapter">{{ $manga->chapters_max_number ? 'Chương ' . $manga->chapters_max_number : 'Chưa có chương' }}</p>
+                        </a>
                         <x-manga-status :manga="$manga" />
-                    </a>
+                        <div class="story-chapters">
+                            @forelse ($manga->latestChapters as $chapter)
+                                <a href="{{ route('manga.read', [$manga, $chapter]) }}" class="chapter-btn">
+                                    <span>Chương {{ $chapter->number }}</span>
+                                    @if ($chapter->is_new)
+                                        <b class="new-tag">Mới</b>
+                                    @endif
+                                </a>
+                            @empty
+                                <span class="story-chapter">Chưa có chương</span>
+                            @endforelse
+                        </div>
+                    </article>
                 @endforeach
             </div>
             {{ $stories->links('front.pagination') }}
         @endif
     </section>
+
+    <x-ranking :rankings="$rankings" />
+    </div>
 </x-site-layout>

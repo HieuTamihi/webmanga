@@ -39,7 +39,7 @@
                 @if ($logoUrl)
                     <img src="{{ $logoUrl }}" alt="">
                 @else
-                    <x-icon name="book" />
+                    <x-duck name="vui" />
                 @endif
                 <span>{{ $siteTitle }}</span>
             </a>
@@ -52,19 +52,26 @@
                 <div class="popover search-results" id="search-results" hidden></div>
             </div>
 
-            <div class="header-actions">
-                @if ($genres->isNotEmpty())
-                    <div class="dropdown">
+            <nav class="site-nav" aria-label="Trang chính">
+                    <div @class(['dropdown', 'narrow' => $genres->isEmpty()])>
                         <button type="button" class="header-btn" id="genre-toggle" aria-controls="genre-panel"
-                            aria-expanded="false">Thể loại <x-icon name="down" class="icon-sm" /></button>
-                        <nav class="popover genre-panel" id="genre-panel" aria-label="Thể loại" hidden>
+                            aria-expanded="false"><span class="wide">Thể loại</span><span class="narrow">Menu</span> <x-icon name="down" class="icon-sm" /></button>
+                        <div class="popover genre-panel" id="genre-panel" hidden>
+                            <div class="narrow menu-links">
+                                <a href="{{ route('home') }}#xep-hang">Xếp hạng</a>
+                                <a href="{{ route('about') }}">Giới thiệu</a>
+                            </div>
                             @foreach ($genres as $genre)
                                 <a href="{{ route('home', ['genre' => $genre->id]) }}"
                                     @class(['active' => $activeGenre === $genre->id])>{{ $genre->name }}</a>
                             @endforeach
-                        </nav>
+                        </div>
                     </div>
-                @endif
+                <a href="{{ route('home') }}#xep-hang" class="header-btn wide">Xếp hạng</a>
+                <a href="{{ route('about') }}" class="header-btn wide">Giới thiệu</a>
+            </nav>
+
+            <div class="header-actions">
                 @unless ($reader)
                     <button type="button" class="header-btn" id="theme-toggle" aria-label="Chuyển giao diện sáng / tối"
                         title="Chuyển giao diện sáng / tối">
@@ -81,6 +88,14 @@
     <footer class="site-footer">
         <div class="container">
             <span>{{ $siteTitle }} © {{ date('Y') }}</span>
+            <nav class="footer-links" aria-label="Chân trang">
+                <a href="{{ route('home') }}#xep-hang">Xếp hạng</a>
+                <a href="{{ route('about') }}">Giới thiệu</a>
+                <a href="{{ route('privacy') }}">Chính sách bảo mật</a>
+                @if (auth()->user()?->is_admin)
+                    <a href="{{ route('admin.dashboard') }}">Quản trị</a>
+                @endif
+            </nav>
             @unless ($reader)
                 <label>Hiệu ứng nền
                     <select class="select" id="effect-select">

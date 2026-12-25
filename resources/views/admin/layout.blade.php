@@ -1,47 +1,64 @@
 @php
-    $siteTitle = \App\Models\Setting::first()->site_title ?? 'Admin';
+    $setting = \App\Models\Setting::first();
+    $siteTitle = $setting->site_title ?? 'Admin';
+    $menu = [
+        ['Trang chủ', 'admin.dashboard', 'admin.dashboard', '<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>'],
+        ['Truyện', 'admin.mangas.index', ['admin.mangas.*', 'admin.chapters.*', 'admin.upload.*'], '<path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>'],
+        ['Thể loại', 'admin.genres.index', 'admin.genres.*', '<path d="M3 12V3h9l9 9-9 9zM8 8h.01"/>'],
+        ['Bình luận', 'admin.comments.index', 'admin.comments.*', '<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/>'],
+        ['Trang giới thiệu', 'admin.about.edit', 'admin.about.*', '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'],
+        ['Chính sách bảo mật', 'admin.privacy.edit', 'admin.privacy.*', '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'],
+        ['Cài đặt', 'admin.settings.edit', 'admin.settings.*', '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'],
+    ];
 @endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $siteTitle }} - Admin</title>
+    <title>{{ $siteTitle }} - Quản trị</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@600;700&display=swap">
     <script src="https://cdn.tailwindcss.com"></script>
     @vite('resources/css/app.css')
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
 </head>
-<body class="flex min-h-screen bg-gray-100">
-    <!-- Sidebar -->
-    <aside class="w-64 bg-white shadow-lg hidden md:block">
-        <div class="p-6 text-xl font-bold border-b">{{ $siteTitle }}</div>
-        <nav class="p-4 space-y-2">
-            <a href="{{ route('admin.dashboard') }}" class="block py-2 px-3 rounded hover:bg-gray-200 {{ request()->routeIs('admin.dashboard') ? 'bg-gray-200' : '' }}">Trang chủ</a>
-            <a href="{{ route('admin.settings.edit') }}" class="block py-2 px-3 rounded hover:bg-gray-200 {{ request()->routeIs('admin.settings.edit') ? 'bg-gray-200' : '' }}">Cài đặt</a>
-            <a href="{{ route('admin.genres.index') }}" class="block py-2 px-3 rounded hover:bg-gray-200 {{ request()->routeIs('admin.genres.*') ? 'bg-gray-200' : '' }}">Thể loại</a>
-            <a href="{{ route('admin.mangas.index') }}" class="block py-2 px-3 rounded hover:bg-gray-200 {{ request()->routeIs('admin.mangas.*') ? 'bg-gray-200' : '' }}">Truyện</a>
-            <!-- Placeholder for menu editing -->
+<body class="admin">
+    <aside class="side">
+        <div class="side-brand">
+            <img src="{{ $setting?->logo ? asset('storage/' . $setting->logo) : asset('stickers/vui.svg') }}" alt="">
+            <span>{{ $siteTitle }}</span>
+        </div>
+        <nav aria-label="Quản trị">
+            @foreach ($menu as [$label, $route, $active, $icon])
+                <a href="{{ route($route) }}" @class(['active' => request()->routeIs($active)])>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">{!! $icon !!}</svg>{{ $label }}
+                </a>
+            @endforeach
+            <a href="{{ route('home') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>Xem trang web</a>
         </nav>
     </aside>
 
-    <!-- Main -->
-    <div class="flex-1 flex flex-col">
-        <!-- Top Bar -->
-        <header class="flex items-center justify-between bg-white shadow px-4 py-2">
-            <h1 class="text-xl font-semibold">@yield('title', 'Admin')</h1>
-            <form action="{{ route('logout') }}" method="POST" class="inline">
+    <div class="main">
+        <header class="topbar">
+            <h1>@yield('title', 'Truyện')</h1>
+            <form action="{{ route('logout') }}" method="POST">
                 @csrf
-                <button type="submit" class="text-red-600 hover:underline">Đăng xuất</button>
+                <span class="who">{{ auth()->user()->name }}</span>
+                <button type="submit">Đăng xuất</button>
             </form>
         </header>
-        <main class="p-6 flex-1">
-            @if(session('success'))
-                <div class="bg-green-100 text-green-800 p-2 mb-4 rounded">{{ session('success') }}</div>
+        <main class="content">
+            @if (session('success'))
+                <div class="note note-ok" role="status">{{ session('success') }}</div>
             @endif
-            @if(session('error'))
-                <div class="bg-red-100 text-red-800 p-2 mb-4 rounded">{{ session('error') }}</div>
+            @if (session('error'))
+                <div class="note note-error" role="alert">{{ session('error') }}</div>
             @endif
             @yield('content')
         </main>
     </div>
+    @stack('scripts')
 </body>
 </html>

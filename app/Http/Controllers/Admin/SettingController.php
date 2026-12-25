@@ -4,13 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class SettingController extends Controller
 {
     public function edit()
     {
         $setting = \App\Models\Setting::first();
-        return view('admin.settings.edit', compact('setting'));
+        $drive = app(\App\Services\GoogleDrive::class);
+        return view('admin.settings.edit', compact('setting', 'drive'));
     }
 
     public function update(\Illuminate\Http\Request $request)
@@ -22,12 +24,21 @@ class SettingController extends Controller
 
         $setting = \App\Models\Setting::firstOrCreate([]);
 
+        $oldLogo = $setting->logo;
+
+        // Chọn logo mới thì logo mới được ưu tiên hơn ô xoá
         if ($request->hasFile('logo')) {
-            $path = $request->file('logo')->store('logos', 'public');
-            $data['logo'] = $path;
+            $data['logo'] = $request->file('logo')->store('logos', 'public');
+        } elseif ($request->boolean('remove_logo')) {
+            $data['logo'] = null;
+        } else {
+            unset($data['logo']);
         }
 
         $setting->update($data);
-        return redirect()->route('admin.settings.edit')->with('success', 'Settings updated');
+        if ($oldLogo && $setting->logo !== $oldLogo) {
+            Storage::disk('public')->delete($oldLogo);
+        }
+        return redirect()->route('admin.settings.edit')->with('success', 'Đã lưu cài đặt');
     }
 }

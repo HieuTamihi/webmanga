@@ -60,6 +60,23 @@ class MangaTest extends TestCase
         $this->get('/?status=khong-co')->assertNotFound();
     }
 
+    public function test_home_lists_two_latest_chapters_and_marks_new_ones(): void
+    {
+        $manga = Manga::create(['title' => 'Truyện A']);
+        Manga::create(['title' => 'Truyện B']);
+        foreach ([1, 2, 3] as $number) {
+            $chapter = $manga->chapters()->create(['number' => $number]);
+            $chapter->forceFill(['created_at' => now()->subDays($number === 3 ? 1 : 10)])->save();
+        }
+
+        $this->get('/')->assertOk()->assertViewHas('stories', function ($stories) {
+            [$b, $a] = $stories->sortByDesc('id')->values()->all();
+
+            return $b->latestChapters->isEmpty()
+                && $a->latestChapters->pluck('is_new', 'number')->all() === [3 => true, 2 => false];
+        });
+    }
+
     public function test_search_matches_author(): void
     {
         Manga::create(['title' => 'Truyện A', 'author' => 'Quy Sơn Ngọc']);
@@ -70,7 +87,7 @@ class MangaTest extends TestCase
 
     public function test_admin_can_set_author_and_status(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
         $data = [
             'title' => 'Truyện A',
             'author' => 'Quy Sơn Ngọc',

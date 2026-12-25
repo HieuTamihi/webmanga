@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Chapter;
 use App\Models\Manga;
 use App\Models\Page;
+use App\Services\GoogleDrive;
+use App\Services\ImageStore;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -58,14 +60,14 @@ class ChapterController extends Controller
      */
     public function edit(Manga $manga, Chapter $chapter)
     {
-        $chapter->load('pages');
+        $chapter->load(['pages' => fn ($query) => $query->orderBy('page_number')]);
         return view('admin.chapters.edit', compact('manga', 'chapter'));
     }
 
     /**
      * Update the specified chapter in storage.
      */
-    public function update(Request $request, Manga $manga, Chapter $chapter)
+    public function update(Request $request, Manga $manga, Chapter $chapter, ImageStore $images)
     {
         $request->validate([
             'title' => 'required|string|max:255',
@@ -73,11 +75,13 @@ class ChapterController extends Controller
             'content' => 'nullable|string',
             'delete_pages' => 'array',
             'page_urls' => 'nullable|string',
+            'pages' => 'array',
+            'pages.*' => ImageStore::RULES,
         ]);
 
         // Xoá trang được chọn khỏi DB
         if ($request->filled('delete_pages')) {
-            Page::whereIn('id', $request->delete_pages)->delete();
+            $chapter->pages()->whereIn('id', $request->delete_pages)->get()->each->delete();
         } 
         // Thêm trang từ URL nếu có
         if ($request->filled('page_urls')) {
@@ -93,6 +97,21 @@ class ChapterController extends Controller
             }
         }
         $chapter->update($request->only('title', 'number', 'content'));
+
+        // Thêm trang từ ảnh tải lên, theo thứ tự tên file
+        $files = collect($request->file('pages'))
+            ->sortBy(fn ($file) => $file->getClientOriginalName(), SORT_NATURAL | SORT_FLAG_CASE);
+        $index = $chapter->pages()->max('page_number') + 1;
+        try {
+            foreach ($files as $file) {
+                $chapter->pages()->create(['image_path' => $images->page($file, $chapter, $index), 'page_number' => $index]);
+                $index++;
+            }
+        } catch (\Throwable $e) {
+            report($e);
+            return redirect()->route('admin.chapters.edit', [$manga, $chapter])
+                ->with('error', 'Chưa tải lên hết ảnh. ' . GoogleDrive::explain($e));
+        }
         return redirect()->route('admin.mangas.edit', $manga)->with('success', 'Đã cập nhật chương');
     }
 

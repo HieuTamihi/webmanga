@@ -16,9 +16,20 @@ class Chapter extends Model
         'content',
     ];
 
+    /** Chương đăng trong 3 ngày gần đây */
+    public function getIsNewAttribute(): bool
+    {
+        return (bool) $this->created_at?->gte(now()->subDays(3));
+    }
+
     public function manga()
     {
         return $this->belongsTo(Manga::class);
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
     }
 
     public function pages()

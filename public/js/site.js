@@ -91,35 +91,146 @@
     /* ---------- Slide truyện mới nhất ---------- */
     const slider = $('#newest-slider');
     if (slider && window.Swiper) {
-        // Đủ truyện thì chạy vòng tròn với truyện mới nhất ở giữa, ít truyện thì xếp hàng bình thường
-        // (Swiper cần số truyện đang thấy cộng thêm một nửa để nối vòng; mỗi slide rộng 200 + 16px)
-        const visible = Math.ceil(Math.min(Math.max(screen.width, screen.height), 1200) / 216) + 1;
-        const carousel = $$('.swiper-slide', slider).length >= visible + Math.ceil(visible / 2) + 1;
+        // Từ 6 truyện trở lên thì quay vòng với truyện mới nhất ở giữa, ít hơn thì xếp hàng bình thường.
+        // Không dùng loop của Swiper: nó chuyển thẻ qua lại trong trang giữa lúc đang chạy nên bị khựng và bỏ qua
+        // cú bấm. Ở đây nhân sẵn danh sách thành nhiều lượt giống nhau, rồi dịch nguyên một lượt khi ra gần mép.
+        const slides = $$('.swiper-slide', slider);
+        const total = slides.length;
+        const carousel = total >= 6;
+        // Mỗi bên dư ít nhất 12 truyện: đủ cho một lần kéo dài cộng thêm đà trôi
+        const sides = carousel ? Math.ceil(12 / total) : 0;
+        const first = sides * total;
         slider.classList.toggle('is-carousel', carousel);
+        const wrapper = $('.swiper-wrapper', slider);
+        const copyAll = () => slides.map((slide) => {
+            const copy = slide.cloneNode(true);
+            copy.setAttribute('aria-hidden', 'true');
+            $('a', copy).tabIndex = -1;
+            return copy;
+        });
+        for (let side = 0; side < sides; side++) {
+            wrapper.prepend(...copyAll());
+            wrapper.append(...copyAll());
+        }
+
+        const dots = slides.map((slide, index) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.setAttribute('aria-label', `Tới truyện ${index + 1}`);
+            dot.addEventListener('click', () => {
+                recenter();
+                swiper.slideTo(first + index);
+            });
+            return dot;
+        });
+        $('#slider-dots').append(...dots);
+
+        // Nền mờ phía sau đổi theo bìa của truyện đang ở giữa
+        const backdrop = $('#newest-backdrop');
+        let shown = -1;
+        let backdropTimer;
+        const showActive = (current) => {
+            const index = current.activeIndex % total;
+            if (index === shown) return;
+            shown = index;
+            dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+            // Đang lướt thì chưa đổi nền, đợi dừng hẳn mới đổi để không làm nặng máy
+            clearTimeout(backdropTimer);
+            backdropTimer = setTimeout(showBackdrop, 350, index);
+        };
+        const showBackdrop = (index) => {
+            const cover = $('img', slides[index]);
+            const layer = cover ? cover.cloneNode() : document.createElement('span');
+            layer.alt = '';
+            [...backdrop.children].slice(0, -1).forEach((old) => old.remove());
+            backdrop.lastElementChild?.classList.remove('active');
+            backdrop.append(layer);
+            requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('active')));
+        };
+
+        // Phóng to truyện ở giữa. Đang kéo hoặc đang trôi thì để yên, dừng lại mới đổi, nhờ vậy khi kéo nhanh
+        // trình duyệt chỉ phải dịch đúng một lớp. Mọi bản sao đổi cùng lúc nên dịch lượt không bị chớp.
+        let dragged = false;
+        const enlarge = () => {
+            if (!carousel || dragged) return;
+            const index = swiper.activeIndex % total;
+            swiper.slides.forEach((slide, i) => slide.classList.toggle('is-center', i % total === index));
+        };
+        // Đưa về lượt ở giữa mà mắt không thấy: các lượt giống hệt nhau nên chỉ cần dịch đúng một lượt
+        const recenter = () => {
+            if (!carousel) return;
+            const turns = Math.floor(swiper.activeIndex / total) - sides;
+            if (!turns) return;
+            const position = swiper.getTranslate() + swiper.slidesGrid[turns > 0 ? turns * total : 0] - swiper.slidesGrid[turns < 0 ? -turns * total : 0];
+            swiper.setTransition(0);
+            swiper.setTranslate(position);
+            swiper.updateActiveIndex(swiper.activeIndex - turns * total);
+            swiper.updateSlidesClasses();
+            void wrapper.offsetWidth; // chốt vị trí mới trước khi chạy tiếp
+        };
+        // Khi quay vòng thì tự xử lý nút bấm thay Swiper, để bấm dồn bao nhiêu lần là đi đủ bấy nhiêu truyện
+        if (carousel) [['#slider-prev', -1], ['#slider-next', 1]].forEach(([id, step]) => {
+            $(id).addEventListener('click', (event) => {
+                event.stopImmediatePropagation();
+                recenter();
+                swiper.slideTo(swiper.activeIndex + step);
+            });
+        });
         // Firefox: không kéo link/ảnh ra ngoài khi đang lướt
         slider.addEventListener('dragstart', (event) => event.preventDefault());
         const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        new Swiper(slider, {
+        const swiper = new Swiper(slider, {
+            init: false,
+            initialSlide: first,
             slidesPerView: 'auto',
             spaceBetween: 16,
-            loop: carousel,
             centeredSlides: carousel,
-            speed: calm ? 0 : 500,
+            speed: calm ? 0 : 450,
             // Tự lướt mỗi 5 giây; rê chuột vào thì tạm dừng, người xem tự lướt xong thì đếm lại từ đầu
             autoplay: calm ? false : { delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true },
+            // Buông tay thì trôi tiếp theo đà rồi mới dừng đúng vào một truyện
+            freeMode: { enabled: true, sticky: true, momentumRatio: .5, momentumVelocityRatio: .6, momentumBounce: false },
             mousewheel: { forceToAxis: true },
             keyboard: { enabled: true },
             navigation: { prevEl: '#slider-prev', nextEl: '#slider-next' },
-            pagination: { el: '#slider-dots', clickable: true },
             a11y: {
                 prevSlideMessage: 'Truyện trước',
                 nextSlideMessage: 'Truyện sau',
                 firstSlideMessage: 'Đang ở truyện đầu tiên',
                 lastSlideMessage: 'Đang ở truyện cuối cùng',
-                paginationBulletMessage: 'Tới truyện {{index}}',
-                slideLabelMessage: '{{index}} / {{slidesLength}}',
+                slideLabelMessage: '',
+            },
+            on: {
+                activeIndexChange: showActive,
+                slideChangeTransitionStart: () => enlarge(),
+                sliderMove: () => { dragged = true; },
+                transitionEnd: () => { dragged = false; recenter(); enlarge(); },
+                touchStart: () => recenter(),
+                afterInit: (current) => { showActive(current); enlarge(); },
             },
         });
+        swiper.init();
+    }
+
+    /* ---------- Bảng xếp hạng ---------- */
+    const rankTabs = $$('#xep-hang [role="tab"]');
+    rankTabs.forEach((tab) => tab.addEventListener('click', () => rankTabs.forEach((other) => {
+        other.setAttribute('aria-selected', other === tab);
+        $(`#${other.getAttribute('aria-controls')}`).hidden = other !== tab;
+    })));
+
+    /* ---------- Bình luận ---------- */
+    const commentForm = $('#comment-form');
+    if (commentForm) {
+        // Bấm lại nhãn dán đang chọn thì bỏ chọn
+        let picked = $('input[name="sticker"]:checked', commentForm);
+        $$('input[name="sticker"]', commentForm).forEach((radio) => radio.addEventListener('click', () => {
+            if (picked === radio) radio.checked = false;
+            picked = radio.checked ? radio : null;
+        }));
+        commentForm.addEventListener('submit', () => { $('[type="submit"]', commentForm).disabled = true; });
+        // Bấm quay lại từ trang khác thì mở lại nút gửi
+        addEventListener('pageshow', () => { $('[type="submit"]', commentForm).disabled = false; });
     }
 
     /* ---------- Hiệu ứng nền ---------- */
@@ -283,7 +394,8 @@
     const progress = $('#read-progress');
     const toTop = $('#to-top');
     const updateProgress = () => {
-        const total = root.scrollHeight - innerHeight;
+        // Tính tới cuối chương, không tính phần bình luận bên dưới
+        const total = reader.getBoundingClientRect().bottom + scrollY - innerHeight;
         progress.style.transform = `scaleX(${total > 0 ? Math.min(scrollY / total, 1) : 1})`;
         toTop.hidden = scrollY < innerHeight;
     };

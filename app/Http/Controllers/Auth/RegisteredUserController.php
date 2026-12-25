@@ -42,6 +42,11 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
+        // Người đăng ký đầu tiên trên web mới cài là quản trị viên, các tài khoản sau chỉ là độc giả
+        if (User::count() === 1) {
+            $user->forceFill(['is_admin' => true])->save();
+        }
+
         event(new Registered($user));
 
         Auth::login($user);
