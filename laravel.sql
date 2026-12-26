@@ -130,7 +130,8 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (14, '2026_12_26_100000_add_chapter_id_to_comments_table', 4),
 (15, '2026_12_26_200000_add_privacy_to_settings_table', 5),
 (16, '2026_12_26_300000_add_drive_script_url_to_settings_table', 5),
-(17, '2026_12_26_400000_add_announcements_and_comments_seen_at', 5);
+(17, '2026_12_26_400000_add_announcements_and_comments_seen_at', 5),
+(18, '2026_12_26_500000_add_replies_to_comments_table', 5);
 
 -- --------------------------------------------------------
 
@@ -340,7 +341,7 @@ ALTER TABLE `mangas`
 -- AUTO_INCREMENT cho bảng `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT cho bảng `pages`
@@ -409,6 +410,8 @@ CREATE TABLE `comments` (
   `manga_id` bigint(20) UNSIGNED NOT NULL,
   `chapter_id` bigint(20) UNSIGNED DEFAULT NULL,
   `user_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `parent_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `reply_to_id` bigint(20) UNSIGNED DEFAULT NULL,
   `name` varchar(50) NOT NULL,
   `body` text DEFAULT NULL,
   `sticker` varchar(30) DEFAULT NULL,
@@ -418,8 +421,12 @@ CREATE TABLE `comments` (
   KEY `comments_manga_id_foreign` (`manga_id`),
   KEY `comments_user_id_foreign` (`user_id`),
   KEY `comments_chapter_id_foreign` (`chapter_id`),
+  KEY `comments_parent_id_foreign` (`parent_id`),
+  KEY `comments_reply_to_id_foreign` (`reply_to_id`),
   CONSTRAINT `comments_chapter_id_foreign` FOREIGN KEY (`chapter_id`) REFERENCES `chapters` (`id`) ON DELETE SET NULL,
   CONSTRAINT `comments_manga_id_foreign` FOREIGN KEY (`manga_id`) REFERENCES `mangas` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `comments_parent_id_foreign` FOREIGN KEY (`parent_id`) REFERENCES `comments` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `comments_reply_to_id_foreign` FOREIGN KEY (`reply_to_id`) REFERENCES `comments` (`id`) ON DELETE SET NULL,
   CONSTRAINT `comments_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

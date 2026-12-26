@@ -333,6 +333,24 @@ html[data-theme="dark"] .form-error { color: #FF9C86; }
 .comment b { overflow-wrap: anywhere; }
 .comment time { font-size: .82rem; color: var(--text-2); }
 .comment p { white-space: pre-line; overflow-wrap: anywhere; }
+.comment { scroll-margin-top: 80px; }
+.comment:target > .comment-main > header b { padding: 0 6px; background: var(--primary); color: var(--on-primary); border-radius: 6px; }
+.comment-tools { display: flex; gap: 14px; margin-top: 4px; }
+.reply-to { font-size: .82rem; font-weight: 500; color: var(--accent); }
+.replies { margin-top: 6px; }
+.comment.reply { gap: 10px; padding: 12px 0 0; border-top: 0; }
+.comment.reply .avatar { width: 30px; height: 30px; font-size: .85rem; }
+.comment.reply .comment-sticker { width: 88px; }
+.replies summary { width: fit-content; margin-top: 10px; font-size: .88rem; font-weight: 600; color: var(--accent); cursor: pointer; }
+.comment-form.is-reply { margin: 10px 0 4px; padding: 14px; background: var(--soft); border-radius: var(--radius); }
+.comment-form.is-reply .sticker-pack:not([hidden]) { display: flex; flex-wrap: nowrap; overflow-x: auto; }
+.comment-form.is-reply .sticker-pack label { flex: none; }
+@media (max-width: 640px) {
+    /* Lùi ra hết bề ngang màn hình, bù phần ảnh đại diện bên trái */
+    .comment-form.is-reply { margin-left: -54px; }
+    .reply .comment-form.is-reply { margin-left: -94px; }
+}
+.replying b { overflow-wrap: anywhere; }
 .comment-sticker { margin-top: 6px; width: 116px; height: auto; }
 .admin-tag { padding: 0 8px; font-size: .76rem; font-weight: 600; color: var(--on-primary); background: var(--primary); border-radius: 6px; }
 .comment-chapter { font-size: .82rem; font-weight: 500; color: var(--accent); }

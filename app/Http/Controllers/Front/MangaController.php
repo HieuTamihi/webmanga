@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Front;
 use App\Http\Controllers\Controller;
 use App\Models\Manga;
 use App\Models\Chapter;
+use App\Models\Comment;
 use App\Models\Genre;
 use App\Models\Setting;
 use Illuminate\Http\Request;
@@ -97,12 +98,13 @@ class MangaController extends Controller
     }
 
     /**
-     * Newest comments first: all of a manga, or only those of one chapter.
+     * Newest comments first, each with its replies: all of a manga, or only those of one chapter.
      */
     private function comments(Manga|Chapter $target)
     {
-        return $target->comments()->with('user', 'chapter:id,manga_id,number')->latest('id')
-            ->paginate(15, ['*'], 'trang-binh-luan')
+        return $target->comments()->whereNull('parent_id')
+            ->with('user', 'chapter:id,manga_id,number', 'replies.user', 'replies.replyTo:id,name')->latest('id')
+            ->paginate(Comment::PER_PAGE, ['*'], 'trang-binh-luan')
             ->fragment('binh-luan');
     }
 

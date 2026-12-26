@@ -18,7 +18,7 @@ class CommunityTest extends TestCase
         $manga = Manga::create(['title' => 'Truyện A']);
 
         $this->post(route('comments.store', $manga), ['name' => 'Bé Vịt', 'body' => '<b>Hay</b> quá', 'sticker' => 'yeu'])
-            ->assertRedirect(route('manga.show', $manga) . '#binh-luan');
+            ->assertRedirect(route('manga.show', $manga) . '#binh-luan-1');
         $this->post(route('comments.store', $manga), ['name' => 'Bé Vịt', 'sticker' => 'vui'])->assertSessionHasNoErrors();
         $this->assertSame(2, Comment::count());
 
@@ -33,7 +33,7 @@ class CommunityTest extends TestCase
         $url = route('comments.store', $manga);
 
         $this->post($url, ['name' => 'Lan', 'body' => 'Chương này hay', 'chapter' => $one->id])
-            ->assertRedirect(route('manga.read', [$manga, $one]) . '#binh-luan');
+            ->assertRedirect(route('manga.read', [$manga, $one]) . '#binh-luan-1');
         $this->get(route('manga.read', [$manga, $one]))->assertOk()->assertSee('Chương này hay');
         $this->get(route('manga.read', [$manga, $two]))->assertOk()->assertDontSee('Chương này hay');
         $this->get(route('manga.show', $manga))->assertOk()->assertSee('Chương này hay')->assertSee('comment-chapter', false);

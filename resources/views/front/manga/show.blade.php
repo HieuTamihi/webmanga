@@ -20,7 +20,7 @@
                     @endif
                     <span>{{ $chapters->count() }} chương</span>
                     <span>{{ number_format($manga->views, 0, ',', '.') }} lượt đọc</span>
-                    <a href="#binh-luan">{{ $comments->total() }} bình luận</a>
+                    <a href="#binh-luan">{{ $manga->comments()->count() }} bình luận</a>
                 </div>
                 @if ($manga->genres->isNotEmpty())
                     <div class="tag-list">

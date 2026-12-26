@@ -15,7 +15,7 @@ class CommentController extends Controller
         $user->forceFill(['comments_seen_at' => now()])->save();
 
         return view('admin.comments.index', [
-            'comments' => Comment::with('manga', 'chapter:id,manga_id,number')->latest('id')->paginate(30),
+            'comments' => Comment::with('manga', 'replyTo:id,name', 'chapter:id,manga_id,number')->latest('id')->paginate(30),
             'seenAt' => $seenAt,
         ]);
     }

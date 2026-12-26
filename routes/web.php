@@ -32,6 +32,7 @@ Route::get('/manga/{manga}', [FrontManga::class, 'show'])->name('manga.show');
 Route::get('/manga/{manga}/chapter/{chapter}', [FrontManga::class, 'read'])->scopeBindings()->name('manga.read');
 Route::post('/manga/{manga}/comments', [\App\Http\Controllers\Front\CommentController::class, 'store'])
     ->middleware('throttle:6,1')->name('comments.store');
+Route::get('/binh-luan/{comment}', [\App\Http\Controllers\Front\CommentController::class, 'show'])->name('comments.show');
 Route::get('/gioi-thieu', [FrontManga::class, 'about'])->name('about');
 Route::get('/chinh-sach-bao-mat', [FrontManga::class, 'privacy'])->name('privacy');
 Route::get('/thong-bao', [\App\Http\Controllers\Front\NoticeController::class, 'index'])->name('notices');

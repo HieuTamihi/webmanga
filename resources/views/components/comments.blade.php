@@ -1,13 +1,14 @@
 @props(['manga', 'comments', 'chapter' => null])
-@php($stickers = \App\Models\Comment::STICKERS)
 <section class="container comments" id="binh-luan">
-    <div class="section-head"><h2>{{ $chapter ? 'Bình luận chương ' . $chapter->number : 'Bình luận' }} <span class="count">{{ $comments->total() }}</span></h2></div>
+    <div class="section-head"><h2>{{ $chapter ? 'Bình luận chương ' . $chapter->number : 'Bình luận' }} <span class="count">{{ ($chapter ?? $manga)->comments()->count() }}</span></h2></div>
 
     <form action="{{ route('comments.store', $manga) }}" method="POST" class="comment-form" id="comment-form">
         @csrf
         @if ($chapter)
             <input type="hidden" name="chapter" value="{{ $chapter->id }}">
         @endif
+        <input type="hidden" name="reply_to" value="{{ old('reply_to') }}">
+        <p class="replying" id="replying" hidden>Đang trả lời <b></b> <button type="button" class="link-btn" id="reply-cancel">Huỷ</button></p>
         @auth
             <p class="comment-as">Bình luận với tên <b>{{ auth()->user()->name }}</b></p>
         @else
@@ -42,39 +43,12 @@
         @endforeach
         <button type="submit" class="btn btn-primary">Gửi bình luận</button>
         @if (session('commented'))
-            <span class="form-ok" role="status">Đã gửi bình luận.</span>
+            <span class="form-ok" role="status" data-commented="{{ session('commented') }}">Đã gửi bình luận.</span>
         @endif
     </form>
 
     @forelse ($comments as $comment)
-        <article class="comment">
-            <span class="avatar" style="--hue: {{ crc32($comment->name) % 360 }}" aria-hidden="true">{{ mb_strtoupper(mb_substr($comment->name, 0, 1)) }}</span>
-            <div class="comment-main">
-                <header>
-                    <b>{{ $comment->name }}</b>
-                    @if ($comment->user?->is_admin)
-                        <span class="admin-tag">Quản trị viên</span>
-                    @endif
-                    @if (!$chapter && $comment->chapter)
-                        <a href="{{ route('manga.read', [$manga, $comment->chapter]) }}" class="comment-chapter">Chương {{ $comment->chapter->number }}</a>
-                    @endif
-                    <time datetime="{{ $comment->created_at->toIso8601String() }}">{{ $comment->created_at->locale('vi')->diffForHumans() }}</time>
-                    @if (auth()->user()?->is_admin)
-                        <form action="{{ route('admin.comments.destroy', $comment) }}" method="POST" onsubmit="return confirm('Xoá bình luận này?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="link-btn">Xoá</button>
-                        </form>
-                    @endif
-                </header>
-                @if ($comment->body)
-                    <p>{{ $comment->body }}</p>
-                @endif
-                @if (isset($stickers[$comment->sticker]))
-                    <img src="{{ asset("stickers/{$comment->sticker}.svg") }}" alt="Nhãn dán: {{ $stickers[$comment->sticker] }}" class="comment-sticker" width="116" height="120" loading="lazy">
-                @endif
-            </div>
-        </article>
+        <x-comment-item :comment="$comment" :chapter="$chapter" />
     @empty
         <div class="empty-state"><x-duck name="hong" /> Chưa có bình luận nào. Bạn mở hàng nhé!</div>
     @endforelse

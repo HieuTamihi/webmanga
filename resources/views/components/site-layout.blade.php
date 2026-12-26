@@ -84,7 +84,7 @@
                     <div class="popover notice-panel" id="notice-panel" hidden>
                         <h2>Thông báo</h2>
                         <div id="notice-list"></div>
-                        <p class="notice-empty" id="notice-empty">Chưa có gì mới. Truyện bạn đọc hoặc bấm Theo dõi sẽ báo ở đây khi có chương mới.</p>
+                        <p class="notice-empty" id="notice-empty">Chưa có gì mới. Chương mới của truyện bạn theo dõi và câu trả lời bình luận của bạn sẽ hiện ở đây.</p>
                     </div>
                 </div>
             </div>

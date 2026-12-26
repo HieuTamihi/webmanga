@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Front;
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use App\Models\Chapter;
+use App\Models\Comment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /**
- * Thông báo trong chuông: tin của quản trị viên và chương mới của các truyện đang theo dõi.
- * Danh sách theo dõi nằm trong trình duyệt của người đọc, gửi kèm mỗi lần hỏi, web không lưu lại.
+ * Thông báo trong chuông: tin của quản trị viên, chương mới của các truyện đang theo dõi và câu trả lời cho bình luận của người đọc.
+ * Danh sách theo dõi và mã các bình luận đã gửi nằm trong trình duyệt của người đọc, gửi kèm mỗi lần hỏi, web không lưu lại.
  */
 class NoticeController extends Controller
 {
@@ -24,6 +26,7 @@ class NoticeController extends Controller
 
         return response()->json(
             $announcements->concat($this->newChapters($this->follows($request), $oldest))
+                ->concat($this->replies($request, $oldest))
                 ->sortByDesc('at')->take(self::LIMIT)->values()
         );
     }
@@ -59,6 +62,30 @@ class NoticeController extends Controller
 
                 return $this->notice($chapters->sortByDesc('created_at')->first(), route('manga.read', [$last->manga, $last]), $last->manga, $text);
             });
+    }
+
+    /** Câu trả lời cho các bình luận gửi từ trình duyệt này, hoặc của tài khoản đang đăng nhập */
+    private function replies(Request $request, $oldest)
+    {
+        $list = $request->query('binh-luan');
+        preg_match_all('/\d{1,18}/', is_string($list) ? $list : '', $found);
+        $own = array_slice($found[0], 0, 100);
+        $user = $request->user()?->id;
+        if (!$own && !$user) {
+            return collect();
+        }
+
+        return Comment::where('created_at', '>=', $oldest)
+            ->where(fn ($query) => $query->whereIn('reply_to_id', $own)
+                ->when($user, fn ($query) => $query->orWhereHas('replyTo', fn ($query) => $query->where('user_id', $user))))
+            // Tự trả lời mình thì không báo
+            ->whereNotIn('id', $own)
+            ->when($user, fn ($query) => $query->where(fn ($query) => $query->whereNull('user_id')->orWhere('user_id', '!=', $user)))
+            ->latest('id')->take(self::LIMIT)->get()
+            ->map(fn (Comment $reply) => [
+                'title' => $reply->name,
+                'icon' => $reply->sticker ? asset("stickers/{$reply->sticker}.svg") : null,
+            ] + $this->notice($reply, route('comments.show', $reply), null, 'đã trả lời bạn' . ($reply->body ? ': ' . Str::limit($reply->body, 80) : ' bằng nhãn dán')));
     }
 
     private function notice($source, ?string $url, $manga, string $text): array

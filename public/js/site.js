@@ -48,6 +48,15 @@
     const readingManga = $('#reader')?.dataset.manga;
     if (readingManga && readFollows()[readingManga] === undefined) setFollow(readingManga, now);
 
+    // Mã các bình luận gửi từ trình duyệt này, để chuông báo khi có người trả lời
+    const readComments = () => {
+        try { return JSON.parse(localStorage.getItem('myComments')) || []; } catch { return []; }
+    };
+    const commented = Number($('[data-commented]')?.dataset.commented);
+    if (commented && !readComments().includes(commented)) {
+        localStorage.setItem('myComments', JSON.stringify([commented, ...readComments()].slice(0, 100)));
+    }
+
     const noticePanel = $('#notice-panel');
     const noticeCount = $('#notice-count');
     let notices = [];
@@ -59,7 +68,7 @@
         const image = document.createElement('img');
         image.alt = '';
         image.loading = 'lazy';
-        image.src = notice.cover || noticeButton.dataset.duck;
+        image.src = notice.cover || notice.icon || noticeButton.dataset.duck;
         if (!notice.cover) image.className = 'notice-duck';
         const text = document.createElement('div');
         const line = document.createElement('p');
@@ -99,7 +108,7 @@
     (async () => {
         const follows = Object.entries(readFollows()).filter(([, since]) => since).sort((a, b) => b[1] - a[1]).slice(0, 100);
         try {
-            const response = await fetch(`${noticeButton.dataset.url}?theo-doi=${follows.map((pair) => pair.join(':')).join(',')}`);
+            const response = await fetch(`${noticeButton.dataset.url}?theo-doi=${follows.map((pair) => pair.join(':')).join(',')}&binh-luan=${readComments().join(',')}`);
             if (!response.ok) return;
             notices = await response.json();
         } catch { return; /* không có mạng thì chuông để trống */ }
@@ -340,6 +349,58 @@
             if (picked === radio) radio.checked = false;
             picked = radio.checked ? radio : null;
         }));
+        // Trả lời: đưa khung nhập xuống ngay dưới bình luận được chọn, huỷ thì trả về chỗ cũ
+        const replyInput = $('[name="reply_to"]', commentForm);
+        const replying = $('#replying');
+        const formHome = document.createComment('');
+        commentForm.before(formHome);
+        const body = $('textarea', commentForm);
+        const submit = $('[type="submit"]', commentForm);
+        const [bodyHint, submitText] = [body.placeholder, submit.textContent];
+        const setReply = (button) => {
+            body.placeholder = button ? 'Viết câu trả lời…' : bodyHint;
+            submit.textContent = button ? 'Gửi trả lời' : submitText;
+            $('.form-ok', commentForm)?.remove();
+            replyInput.value = button?.dataset.reply || '';
+            replying.hidden = !button;
+            $('b', replying).textContent = button?.dataset.name || '';
+            if (button) button.closest('.comment-tools').after(commentForm);
+            else formHome.after(commentForm);
+            commentForm.classList.toggle('is-reply', Boolean(button));
+        };
+        $$('[data-reply]').forEach((button) => {
+            button.hidden = false;
+            button.addEventListener('click', () => {
+                setReply(button);
+                body.focus({ preventScroll: true });
+                commentForm.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            });
+        });
+        $('#reply-cancel').addEventListener('click', () => {
+            const button = $(`[data-reply="${replyInput.value}"]`);
+            setReply(null);
+            button?.focus();
+        });
+        // Mở từ thông báo: câu trả lời có thể đang nằm trong phần thu gọn
+        const openReply = () => {
+            const target = location.hash.startsWith('#binh-luan-') && document.getElementById(location.hash.slice(1));
+            const folded = target && target.closest('details');
+            if (folded) folded.open = true;
+            if (target) target.scrollIntoView({ block: 'center' });
+        };
+        openReply();
+        addEventListener('hashchange', openReply);
+        // Gửi bị lỗi thì mở lại đúng chỗ đang trả lời
+        if (replyInput.value) {
+            const button = $(`[data-reply="${replyInput.value}"]`);
+            setReply(button);
+            if (button) {
+                const folded = button.closest('details');
+                if (folded) folded.open = true;
+                commentForm.scrollIntoView({ block: 'center' });
+            }
+        }
+
         commentForm.addEventListener('submit', () => { $('[type="submit"]', commentForm).disabled = true; });
         // Bấm quay lại từ trang khác thì mở lại nút gửi
         addEventListener('pageshow', () => { $('[type="submit"]', commentForm).disabled = false; });

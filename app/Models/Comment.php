@@ -71,7 +71,38 @@ class Comment extends Model
         + self::STICKER_PACKS['Trà sữa']
         + self::STICKER_PACKS['Chữ'];
 
-    protected $fillable = ['manga_id', 'chapter_id', 'user_id', 'name', 'body', 'sticker'];
+    /** Số bình luận gốc trên một trang */
+    public const PER_PAGE = 15;
+
+    protected $fillable = ['manga_id', 'chapter_id', 'user_id', 'parent_id', 'reply_to_id', 'name', 'body', 'sticker'];
+
+    protected static function booted(): void
+    {
+        // Xoá bình luận gốc thì xoá luôn các câu trả lời bên dưới
+        static::deleting(fn (Comment $comment) => $comment->replies()->delete());
+    }
+
+    /** Link tới đúng bình luận này ở trang truyện, hoặc ở trang đọc nếu $chapter là chương chứa nó */
+    public function link(?Chapter $chapter = null): string
+    {
+        $target = $chapter ?? $this->manga;
+        $newer = $target->comments()->whereNull('parent_id')->where('id', '>', $this->parent_id ?? $this->id)->count();
+        $page = intdiv($newer, self::PER_PAGE) + 1;
+        $query = $page > 1 ? ['trang-binh-luan' => $page] : [];
+
+        return ($chapter ? route('manga.read', [$this->manga_id, $chapter] + $query) : route('manga.show', [$this->manga_id] + $query))
+            . "#binh-luan-{$this->id}";
+    }
+
+    public function replies()
+    {
+        return $this->hasMany(Comment::class, 'parent_id')->orderBy('id');
+    }
+
+    public function replyTo()
+    {
+        return $this->belongsTo(Comment::class, 'reply_to_id');
+    }
 
     public function manga()
     {
