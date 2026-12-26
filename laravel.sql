@@ -129,7 +129,8 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (13, '2026_12_26_000000_add_comments_rankings_and_uploads', 3),
 (14, '2026_12_26_100000_add_chapter_id_to_comments_table', 4),
 (15, '2026_12_26_200000_add_privacy_to_settings_table', 5),
-(16, '2026_12_26_300000_add_drive_script_url_to_settings_table', 5);
+(16, '2026_12_26_300000_add_drive_script_url_to_settings_table', 5),
+(17, '2026_12_26_400000_add_announcements_and_comments_seen_at', 5);
 
 -- --------------------------------------------------------
 
@@ -210,7 +211,8 @@ CREATE TABLE `users` (
   `is_admin` tinyint(1) NOT NULL DEFAULT 0,
   `remember_token` varchar(100) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `comments_seen_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -338,7 +340,7 @@ ALTER TABLE `mangas`
 -- AUTO_INCREMENT cho bảng `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- AUTO_INCREMENT cho bảng `pages`
@@ -392,6 +394,15 @@ ALTER TABLE `pages`
 --
 
 UPDATE `users` SET `is_admin` = 1;
+
+CREATE TABLE `announcements` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `body` varchar(300) NOT NULL,
+  `link` varchar(500) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `comments` (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,

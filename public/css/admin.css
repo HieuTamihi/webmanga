@@ -80,3 +80,6 @@
     .admin .topbar .who { display: none; }
     .admin .content { padding: 16px; }
 }
+
+.admin .menu-badge { min-width: 22px; margin-left: auto; padding: 1px 6px; font-size: .78rem; font-weight: 700; text-align: center; color: #fff; background: #C8402B; border-radius: 99px; }
+.admin .chip-new { color: #fff; background: #C8402B; }

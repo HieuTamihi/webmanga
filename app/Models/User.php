@@ -41,5 +41,14 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'is_admin' => 'boolean',
+        'comments_seen_at' => 'datetime',
     ];
+
+    /** Bình luận của người khác từ lần gần nhất mở trang bình luận */
+    public function newCommentsCount(): int
+    {
+        return Comment::where(fn ($query) => $query->whereNull('user_id')->orWhere('user_id', '!=', $this->id))
+            ->when($this->comments_seen_at, fn ($query, $seen) => $query->where('created_at', '>', $seen))
+            ->count();
+    }
 }

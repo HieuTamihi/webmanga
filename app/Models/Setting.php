@@ -39,7 +39,7 @@ class Setting extends Model
             Trang này cho biết {$name} lưu những thông tin gì của bạn và dùng vào việc gì.
 
             1. Khi bạn đọc truyện
-            Bạn không cần tài khoản để đọc. Web đếm lượt đọc của từng truyện theo ngày, không ghi lại ai đã đọc. Trình duyệt của bạn giữ cookie phiên làm việc và các lựa chọn về giao diện như màu nền, cỡ chữ. Bạn có thể xoá chúng trong cài đặt trình duyệt.
+            Bạn không cần tài khoản để đọc. Web đếm lượt đọc của từng truyện theo ngày, không ghi lại ai đã đọc. Trình duyệt của bạn giữ cookie phiên làm việc và các lựa chọn về giao diện như màu nền, cỡ chữ, cùng danh sách truyện bạn theo dõi. Danh sách này chỉ được gửi lên để tìm chương mới, web không lưu lại. Bạn có thể xoá chúng trong cài đặt trình duyệt.
 
             2. Khi bạn bình luận
             Web lưu tên bạn nhập, nội dung, nhãn dán và thời gian gửi. Những thông tin này hiện công khai dưới truyện. Địa chỉ IP chỉ được dùng tạm thời để chặn việc gửi quá nhiều bình luận liên tiếp, không lưu kèm bình luận.

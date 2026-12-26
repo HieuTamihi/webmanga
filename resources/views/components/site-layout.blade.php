@@ -79,6 +79,17 @@
                         <x-icon name="sun" class="icon-sun" />
                     </button>
                 @endunless
+                <div class="dropdown">
+                    <button type="button" class="header-btn" id="notice-toggle" aria-label="Thông báo" title="Thông báo"
+                        aria-controls="notice-panel" aria-expanded="false" data-url="{{ route('notices') }}" data-now="{{ now()->timestamp }}" data-duck="{{ asset('stickers/chao.svg') }}">
+                        <x-icon name="bell" /><span class="notice-count" id="notice-count" hidden></span>
+                    </button>
+                    <div class="popover notice-panel" id="notice-panel" hidden>
+                        <h2>Thông báo</h2>
+                        <div id="notice-list"></div>
+                        <p class="notice-empty" id="notice-empty">Chưa có gì mới. Truyện bạn đọc hoặc bấm Theo dõi sẽ báo ở đây khi có chương mới.</p>
+                    </div>
+                </div>
             </div>
         </div>
     </header>

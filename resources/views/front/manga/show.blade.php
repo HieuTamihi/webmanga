@@ -29,14 +29,15 @@
                         @endforeach
                     </div>
                 @endif
-                @if ($first)
-                    <div class="manga-actions">
+                <div class="manga-actions">
+                    @if ($first)
                         <a href="{{ route('manga.read', [$manga, $first]) }}" class="btn btn-primary">Đọc từ đầu</a>
                         @if (!$newest->is($first))
                             <a href="{{ route('manga.read', [$manga, $newest]) }}" class="btn">Đọc chương {{ $newest->number }}</a>
                         @endif
-                    </div>
-                @endif
+                    @endif
+                    <button type="button" class="btn follow-btn" id="follow" data-manga="{{ $manga->id }}" aria-pressed="false"><x-icon name="bell" /><span>Theo dõi</span></button>
+                </div>
             </div>
         </div>
     </section>

@@ -15,6 +15,9 @@
                     <b class="text-gray-900">{{ $comment->name }}</b>{{ $comment->user_id ? '' : ' (khách)' }}
                     ở <a href="{{ route('manga.show', $comment->manga) }}#binh-luan" class="text-blue-700 underline">{{ $comment->manga->title }}</a>{{ $comment->chapter ? ', chương ' . $comment->chapter->number : '' }},
                     {{ $comment->created_at->locale('vi')->diffForHumans() }}
+                    @if ($comment->user_id !== auth()->id() && (!$seenAt || $comment->created_at->gt($seenAt)))
+                        <span class="chip chip-new">Mới</span>
+                    @endif
                 </p>
                 <p class="whitespace-pre-line break-words">{{ $comment->body }}</p>
             </div>

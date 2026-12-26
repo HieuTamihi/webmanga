@@ -58,6 +58,8 @@ return [
         'password' => 'mật khẩu',
         'site_title' => 'tên trang web',
         'logo' => 'logo',
+        'body' => 'nội dung',
+        'link' => 'link',
         'about' => 'nội dung',
         'privacy' => 'nội dung',
         'script_url' => 'địa chỉ ứng dụng web',

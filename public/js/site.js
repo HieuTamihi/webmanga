@@ -19,6 +19,99 @@
     };
     genreButton?.addEventListener('click', () => setGenres(genrePanel.hidden));
 
+    /* ---------- Theo dõi truyện và thông báo ---------- */
+    // Người đọc không cần tài khoản nên danh sách theo dõi nằm trong trình duyệt:
+    // { mã truyện: thời điểm bắt đầu theo dõi (giây), 0 là đã bấm bỏ theo dõi }
+    const noticeButton = $('#notice-toggle');
+    // Giờ của máy chủ lúc mở trang, vì đồng hồ máy người đọc có thể sai
+    const now = Number(noticeButton.dataset.now);
+    const readFollows = () => {
+        try { return JSON.parse(localStorage.getItem('follows')) || {}; } catch { return {}; }
+    };
+    const setFollow = (manga, since) => localStorage.setItem('follows', JSON.stringify({ ...readFollows(), [manga]: since }));
+
+    const followButton = $('#follow');
+    if (followButton) {
+        const { manga } = followButton.dataset;
+        const show = () => {
+            const following = Boolean(readFollows()[manga]);
+            followButton.setAttribute('aria-pressed', following);
+            $('span', followButton).textContent = following ? 'Đang theo dõi' : 'Theo dõi';
+        };
+        followButton.addEventListener('click', () => {
+            setFollow(manga, readFollows()[manga] ? 0 : now);
+            show();
+        });
+        show();
+    }
+    // Đọc chương nào thì tự theo dõi truyện đó, trừ khi người đọc đã bỏ theo dõi
+    const readingManga = $('#reader')?.dataset.manga;
+    if (readingManga && readFollows()[readingManga] === undefined) setFollow(readingManga, now);
+
+    const noticePanel = $('#notice-panel');
+    const noticeCount = $('#notice-count');
+    let notices = [];
+
+    const noticeItem = (notice, seen) => {
+        const item = document.createElement(notice.url ? 'a' : 'div');
+        item.className = `notice-item${notice.at > seen ? ' unread' : ''}`;
+        if (notice.url) item.href = notice.url;
+        const image = document.createElement('img');
+        image.alt = '';
+        image.loading = 'lazy';
+        image.src = notice.cover || noticeButton.dataset.duck;
+        if (!notice.cover) image.className = 'notice-duck';
+        const text = document.createElement('div');
+        const line = document.createElement('p');
+        if (notice.title) {
+            const title = document.createElement('b');
+            title.textContent = notice.title;
+            line.append(title, ' ');
+        }
+        line.append(notice.text);
+        const when = document.createElement('small');
+        when.textContent = notice.when;
+        text.append(line, when);
+        item.append(image, text);
+        return item;
+    };
+    const setNotices = (open) => {
+        noticePanel.hidden = !open;
+        noticeButton.setAttribute('aria-expanded', open);
+        if (!open || !notices.length) return;
+        // Mở chuông là đã xem; những tin mới vẫn được tô đậm trong lần mở này
+        const seen = Number(localStorage.getItem('noticesSeen'));
+        $('#notice-list').replaceChildren(...notices.map((notice) => noticeItem(notice, seen)));
+        localStorage.setItem('noticesSeen', Math.max(...notices.map((notice) => notice.at), seen));
+        noticeCount.hidden = true;
+    };
+    noticeButton.addEventListener('click', () => {
+        setGenres(false);
+        setNotices(noticePanel.hidden);
+    });
+    document.addEventListener('click', (event) => { if (!event.target.closest('#notice-panel, #notice-toggle')) setNotices(false); });
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || noticePanel.hidden) return;
+        setNotices(false);
+        noticeButton.focus();
+    });
+
+    (async () => {
+        const follows = Object.entries(readFollows()).filter(([, since]) => since).sort((a, b) => b[1] - a[1]).slice(0, 100);
+        try {
+            const response = await fetch(`${noticeButton.dataset.url}?theo-doi=${follows.map((pair) => pair.join(':')).join(',')}`);
+            if (!response.ok) return;
+            notices = await response.json();
+        } catch { return; /* không có mạng thì chuông để trống */ }
+        const seen = Number(localStorage.getItem('noticesSeen'));
+        const unread = notices.filter((notice) => notice.at > seen).length;
+        $('#notice-empty').hidden = notices.length > 0;
+        noticeCount.textContent = unread > 9 ? '9+' : unread;
+        noticeCount.hidden = !unread;
+        noticeButton.setAttribute('aria-label', unread ? `Thông báo, ${unread} tin mới` : 'Thông báo');
+        if (!noticePanel.hidden) setNotices(true);
+    })();
+
     /* ---------- Tìm kiếm ---------- */
     const searchInput = $('#search-input');
     const searchResults = $('#search-results');

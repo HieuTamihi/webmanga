@@ -113,6 +113,21 @@ html[data-theme="dark"] .icon-sun { display: block; }
 .genre-panel { top: calc(100% + 10px); right: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 340px; max-width: calc(100vw - 32px); max-height: 60vh; padding: 8px; overflow-y: auto; }
 .menu-links { grid-column: 1 / -1; grid-template-columns: subgrid; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
 .genre-panel a { padding: 8px 10px; font-size: .9rem; border-radius: 7px; }
+/* Chuông thông báo */
+#notice-toggle { position: relative; }
+.notice-count { position: absolute; top: 2px; right: 1px; min-width: 18px; padding: 0 5px; font-size: .7rem; font-weight: 700; line-height: 18px; text-align: center; color: #fff; background: #C2412D; border-radius: 99px; }
+.notice-panel { top: calc(100% + 10px); right: 0; width: 360px; max-width: calc(100vw - 32px); max-height: min(70vh, 520px); padding: 8px; overflow-y: auto; }
+.notice-panel h2 { padding: 8px 10px; font-size: 1.05rem; }
+.notice-item { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 10px; font-size: .9rem; line-height: 1.45; border-radius: 9px; }
+a.notice-item:hover { background: var(--soft); }
+.notice-item > img { width: 44px; height: 58px; object-fit: cover; border-radius: 6px; }
+.notice-item > .notice-duck { height: 46px; object-fit: contain; }
+.notice-item p { white-space: pre-line; overflow-wrap: anywhere; }
+.notice-item small { color: var(--text-2); }
+.notice-item.unread small { font-weight: 600; color: var(--accent); }
+.notice-empty { padding: 4px 10px 12px; font-size: .9rem; color: var(--text-2); }
+.manga-actions .follow-btn.btn[aria-pressed="true"] { color: var(--accent); background: var(--soft); border-color: var(--primary); }
+.follow-btn[aria-pressed="true"] .icon { fill: currentColor; }
 .genre-panel a:hover, .genre-panel a.active { color: var(--accent); background: var(--soft); }
 
 .search-box { position: relative; color: var(--text); }
@@ -412,8 +427,8 @@ html[data-theme="paper"] .page-reader { --header: #EDE1CB; --header-text: #2E292
     .newest { padding: 22px 0 26px; }
     .newest-head h1 { font-size: 1.35rem; }
     .slider-dots { display: none; }
-    .genre-panel { right: -44px; }
-    .page-reader .genre-panel { right: -4px; }
+    .genre-panel { right: -88px; }
+    .page-reader .genre-panel { right: -48px; }
     .spotlight { grid-template-columns: 124px minmax(0, 1fr); align-items: start; gap: 16px; }
     .spotlight h2 { font-size: 1.3rem; }
     .ranking { padding-top: 26px; scroll-margin-top: 0; }

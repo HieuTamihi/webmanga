@@ -57,7 +57,7 @@
         <div class="read-progress" id="read-progress" aria-hidden="true"></div>
     </div>
 
-    <article id="reader">
+    <article id="reader" data-manga="{{ $manga->id }}">
         <div class="reader">
             <h1 class="reader-title">{{ $chapterName }}</h1>
             @if ($chapter->content)

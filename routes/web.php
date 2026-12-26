@@ -34,6 +34,7 @@ Route::post('/manga/{manga}/comments', [\App\Http\Controllers\Front\CommentContr
     ->middleware('throttle:6,1')->name('comments.store');
 Route::get('/gioi-thieu', [FrontManga::class, 'about'])->name('about');
 Route::get('/chinh-sach-bao-mat', [FrontManga::class, 'privacy'])->name('privacy');
+Route::get('/thong-bao', [\App\Http\Controllers\Front\NoticeController::class, 'index'])->name('notices');
 Route::get('/search', [FrontManga::class, 'search'])->name('search');
 
 // Admin routes
@@ -53,6 +54,9 @@ Route::middleware(['auth', 'admin', 'form.json'])->prefix('admin')->name('admin.
     // Privacy policy
     Route::get('/privacy', [\App\Http\Controllers\Admin\PrivacyController::class, 'edit'])->name('privacy.edit');
     Route::put('/privacy', [\App\Http\Controllers\Admin\PrivacyController::class, 'update'])->name('privacy.update');
+
+    // Announcements
+    Route::resource('announcements', \App\Http\Controllers\Admin\AnnouncementController::class)->only('index', 'store', 'destroy');
 
     // Google Drive
     Route::get('/drive/connect', [\App\Http\Controllers\Admin\GoogleDriveController::class, 'connect'])->name('drive.connect');
