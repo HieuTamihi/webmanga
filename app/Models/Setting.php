@@ -51,7 +51,7 @@ class Setting extends Model
             Chỉ quản trị viên mới kết nối web với Google Drive, để lưu ảnh truyện vào Drive của chính họ. Web chỉ truy cập được những tệp và thư mục do web tạo ra, không xem được tệp khác. Mã truy cập do Google cấp được mã hoá khi lưu, chỉ dùng để tải ảnh truyện lên, và bị xoá khỏi web khi quản trị viên ngắt kết nối. Dữ liệu từ Google không được bán, không dùng cho quảng cáo và không chuyển cho bên khác. Người đọc không cần kết nối tài khoản Google.
 
             5. Dịch vụ bên ngoài
-            Phông chữ và một số ảnh truyện được tải từ máy chủ của Google, nên Google có thể nhận được địa chỉ IP và thông tin trình duyệt của bạn. Máy chủ web cũng có thể ghi nhật ký truy cập để xử lý sự cố.
+            Một số ảnh truyện được tải từ máy chủ của Google, nên Google có thể nhận được địa chỉ IP và thông tin trình duyệt của bạn. Máy chủ web cũng có thể ghi nhật ký truy cập để xử lý sự cố.
 
             6. Xoá thông tin
             Bạn có thể yêu cầu quản trị viên xoá bình luận hoặc tài khoản của mình.

@@ -42,6 +42,17 @@ class CommunityTest extends TestCase
         $this->post($url, ['name' => 'Lan', 'body' => 'x', 'chapter' => $foreign->id])->assertNotFound();
     }
 
+    public function test_every_sticker_has_an_image_and_can_be_sent(): void
+    {
+        $manga = Manga::create(['title' => 'Truyện A']);
+        $this->assertCount(array_sum(array_map('count', Comment::STICKER_PACKS)), Comment::STICKERS);
+        foreach (Comment::STICKERS as $key => $label) {
+            $this->assertNotFalse(simplexml_load_file(public_path("stickers/{$key}.svg")), $key);
+        }
+        $this->post(route('comments.store', $manga), ['name' => 'Lan', 'sticker' => 'chu-spoil'])->assertSessionHasNoErrors();
+        $this->get(route('manga.show', $manga))->assertOk()->assertSee('Nhãn dán: Cấm spoil');
+    }
+
     public function test_bad_comments_are_rejected(): void
     {
         $manga = Manga::create(['title' => 'Truyện A']);

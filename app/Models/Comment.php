@@ -6,21 +6,70 @@ use Illuminate\Database\Eloquent\Model;
 
 class Comment extends Model
 {
-    /** Nhãn dán: tên file trong public/stickers => nhãn hiển thị */
-    public const STICKERS = [
-        'chao' => 'Chào nha',
-        'vui' => 'Vui quá',
-        'haha' => 'Haha',
-        'yeu' => 'Mê luôn',
-        'hong' => 'Hóng chương mới',
-        'ngau' => 'Ngầu',
-        'bat-ngo' => 'Bất ngờ',
-        'ngai' => 'Ngại ghê',
-        'buon' => 'Buồn',
-        'khoc' => 'Khóc',
-        'gian' => 'Giận rồi',
-        'ngu' => 'Buồn ngủ',
+    /** Các bộ nhãn dán: tên bộ => [tên file trong public/stickers => nhãn hiển thị] */
+    public const STICKER_PACKS = [
+        'Vịt vàng' => [
+            'chao' => 'Chào nha',
+            'vui' => 'Vui quá',
+            'haha' => 'Haha',
+            'yeu' => 'Mê luôn',
+            'hong' => 'Hóng chương mới',
+            'ngau' => 'Ngầu',
+            'bat-ngo' => 'Bất ngờ',
+            'ngai' => 'Ngại ghê',
+            'buon' => 'Buồn',
+            'khoc' => 'Khóc',
+            'gian' => 'Giận rồi',
+            'ngu' => 'Buồn ngủ',
+        ],
+        'Mèo xám' => [
+            'meo-chao' => 'Mèo chào',
+            'meo-thich' => 'Mèo mê tít',
+            'meo-quay' => 'Mèo quẩy',
+            'meo-doi' => 'Mèo đói',
+            'meo-khinh' => 'Mèo liếc',
+            'meo-soc' => 'Mèo sốc',
+            'meo-khoc' => 'Mèo khóc',
+            'meo-ngu' => 'Mèo ngủ',
+        ],
+        'Ma nhỏ' => [
+            'ma-hu' => 'Hù!',
+            'ma-cuoi' => 'Ma cười xỉu',
+            'ma-yeu' => 'Ma thả tim',
+            'ma-doc' => 'Ma đọc truyện khuya',
+            'ma-ngai' => 'Ma ngại',
+            'ma-xiu' => 'Ma xỉu ngang',
+            'ma-khoc' => 'Ma khóc nhè',
+            'ma-gian' => 'Ma nổi giận',
+        ],
+        'Trà sữa' => [
+            'tra-vui' => 'Trà sữa vui',
+            'tra-moi' => 'Mời trà sữa',
+            'tra-yeu' => 'Nghiện trà sữa',
+            'tra-ngau' => 'Trà sữa ngầu',
+            'tra-lac' => 'Lắc đều nào',
+            'tra-nong' => 'Nóng hổi',
+            'tra-lanh' => 'Lạnh quá',
+            'tra-het' => 'Hết trà sữa rồi',
+        ],
+        'Chữ' => [
+            'chu-hong' => 'Hóng quá',
+            'chu-dinh' => 'Đỉnh của chóp',
+            'chu-tiep' => 'Ra tiếp đi',
+            'chu-thuyen' => 'Đẩy thuyền',
+            'chu-ua' => 'Ủa alo',
+            'chu-xiu' => 'Xỉu ngang',
+            'chu-cuu' => 'Hết cứu',
+            'chu-spoil' => 'Cấm spoil',
+        ],
     ];
+
+    /** Mọi nhãn dán, không chia bộ */
+    public const STICKERS = self::STICKER_PACKS['Vịt vàng']
+        + self::STICKER_PACKS['Mèo xám']
+        + self::STICKER_PACKS['Ma nhỏ']
+        + self::STICKER_PACKS['Trà sữa']
+        + self::STICKER_PACKS['Chữ'];
 
     protected $fillable = ['manga_id', 'chapter_id', 'user_id', 'name', 'body', 'sticker'];
 

@@ -19,11 +19,21 @@
 
         <fieldset class="sticker-picker">
             <legend>Nhãn dán</legend>
-            @foreach ($stickers as $key => $label)
-                <label title="{{ $label }}">
-                    <input type="radio" name="sticker" value="{{ $key }}" @checked(old('sticker') === $key)>
-                    <img src="{{ asset("stickers/{$key}.svg") }}" alt="{{ $label }}" width="60" height="62" loading="lazy">
-                </label>
+            {{-- Các thẻ chỉ hiện khi có JavaScript; không có thì mọi bộ xếp nối nhau --}}
+            <div class="sticker-tabs" role="tablist" aria-label="Bộ nhãn dán" hidden>
+                @foreach (\App\Models\Comment::STICKER_PACKS as $pack => $items)
+                    <button type="button" role="tab" id="sticker-tab-{{ $loop->index }}" aria-controls="sticker-pack-{{ $loop->index }}" aria-selected="false">{{ $pack }}</button>
+                @endforeach
+            </div>
+            @foreach (\App\Models\Comment::STICKER_PACKS as $pack => $items)
+                <div class="sticker-pack" id="sticker-pack-{{ $loop->index }}">
+                    @foreach ($items as $key => $label)
+                        <label title="{{ $label }}">
+                            <input type="radio" name="sticker" value="{{ $key }}" @checked(old('sticker') === $key)>
+                            <img src="{{ asset("stickers/{$key}.svg") }}" alt="{{ $label }}" width="60" height="62" loading="lazy">
+                        </label>
+                    @endforeach
+                </div>
             @endforeach
         </fieldset>
 

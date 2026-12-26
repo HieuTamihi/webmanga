@@ -315,6 +315,25 @@
     /* ---------- Bình luận ---------- */
     const commentForm = $('#comment-form');
     if (commentForm) {
+        // Mỗi lúc hiện một bộ nhãn dán, lần sau mở lại đúng bộ vừa dùng
+        const stickerTabs = $$('.sticker-tabs button', commentForm);
+        const showPack = (index) => {
+            stickerTabs.forEach((tab, i) => tab.setAttribute('aria-selected', i === index));
+            $$('.sticker-pack', commentForm).forEach((pack, i) => { pack.hidden = i !== index; });
+            // Màn hình hẹp: đưa thẻ đang chọn vào giữa hàng thẻ
+            const strip = stickerTabs[index].parentElement;
+            const [tab, box] = [stickerTabs[index], strip].map((element) => element.getBoundingClientRect());
+            strip.scrollLeft += tab.left + tab.width / 2 - box.left - box.width / 2;
+        };
+        stickerTabs.forEach((tab, index) => tab.addEventListener('click', () => {
+            showPack(index);
+            localStorage.setItem('stickerPack', index);
+        }));
+        const chosenPack = $$('.sticker-pack', commentForm).findIndex((pack) => $(':checked', pack));
+        const lastPack = Number(localStorage.getItem('stickerPack'));
+        $('.sticker-tabs', commentForm).hidden = false;
+        showPack(chosenPack >= 0 ? chosenPack : stickerTabs[lastPack] ? lastPack : 0);
+
         // Bấm lại nhãn dán đang chọn thì bỏ chọn
         let picked = $('input[name="sticker"]:checked', commentForm);
         $$('input[name="sticker"]', commentForm).forEach((radio) => radio.addEventListener('click', () => {
