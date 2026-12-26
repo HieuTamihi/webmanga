@@ -31,7 +31,8 @@
                     @foreach ($items as $key => $label)
                         <label title="{{ $label }}">
                             <input type="radio" name="sticker" value="{{ $key }}" @checked(old('sticker') === $key)>
-                            <img src="{{ asset("stickers/{$key}.svg") }}" alt="{{ $label }}" width="60" height="62" loading="lazy">
+                            {{-- #tinh: hình đứng yên, vì cả bộ cùng chuyển động làm khựng trang khi cuộn --}}
+                            <img src="{{ asset("stickers/{$key}.svg") }}?tinh#tinh" alt="{{ $label }}" width="60" height="62" loading="lazy">
                         </label>
                     @endforeach
                 </div>

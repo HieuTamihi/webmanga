@@ -349,6 +349,17 @@
             if (picked === radio) radio.checked = false;
             picked = radio.checked ? radio : null;
         }));
+        // Nhãn dán trong khung chọn đứng yên, chỉ chuyển động khi rê chuột vào hoặc được chọn
+        const stickerPicker = $('.sticker-picker', commentForm);
+        const playStickers = () => $$('label', stickerPicker).forEach((label) => {
+            const image = $('img', label);
+            const file = image.getAttribute('src').split('?')[0];
+            const src = label.matches(':hover') || $('input', label).checked ? file : `${file}?tinh#tinh`;
+            if (image.getAttribute('src') !== src) image.src = src;
+        });
+        ['pointerover', 'pointerleave', 'click', 'change'].forEach((type) => stickerPicker.addEventListener(type, playStickers));
+        playStickers();
+
         // Trả lời: đưa khung nhập xuống ngay dưới bình luận được chọn, huỷ thì trả về chỗ cũ
         const replyInput = $('[name="reply_to"]', commentForm);
         const replying = $('#replying');
