@@ -18,7 +18,8 @@ class ChapterController extends Controller
      */
     public function create(Manga $manga)
     {
-        return view('admin.chapters.create', compact('manga'));
+        $next = $manga->chapters()->max('number') + 1;
+        return view('admin.chapters.create', compact('manga', 'next'));
     }
 
     /**
@@ -27,7 +28,7 @@ class ChapterController extends Controller
     public function store(Request $request, Manga $manga)
     {
         $request->validate([
-            'title' => 'required|string|max:255',
+            'title' => 'nullable|string|max:255',
             'number' => 'required|integer|min:1',
             'content' => 'nullable|string',
             'page_urls' => 'required|string',
@@ -70,7 +71,7 @@ class ChapterController extends Controller
     public function update(Request $request, Manga $manga, Chapter $chapter, ImageStore $images)
     {
         $request->validate([
-            'title' => 'required|string|max:255',
+            'title' => 'nullable|string|max:255',
             'number' => 'required|integer|min:1',
             'content' => 'nullable|string',
             'delete_pages' => 'array',

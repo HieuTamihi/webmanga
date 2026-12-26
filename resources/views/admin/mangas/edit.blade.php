@@ -3,7 +3,7 @@
 @section('content')
 <div class="card max-w-4xl mx-auto p-6">
     <h1 class="text-2xl font-bold mb-6">Chỉnh sửa truyện</h1>
-    <form action="{{ route('admin.mangas.update', $manga) }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('admin.mangas.update', $manga) }}" method="POST" enctype="multipart/form-data" data-keep>
         @csrf
         @method('PUT')
         <div class="mb-4">
@@ -33,7 +33,7 @@
             <div class="grid grid-cols-2 gap-2">
                 @foreach($genres as $genre)
                     <label class="flex items-center space-x-2">
-                        <input type="checkbox" name="genres[]" value="{{ $genre->id }}" @checked(in_array($genre->id, old('genres', $manga->genres->pluck('id')->all())))>
+                        <input type="checkbox" name="genres[]" value="{{ $genre->id }}" @checked(in_array($genre->id, old() ? old('genres', []) : $manga->genres->pluck('id')->all()))>
                         <span>{{ $genre->name }}</span>
                     </label>
                 @endforeach

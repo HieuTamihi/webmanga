@@ -3,7 +3,7 @@
 @section('content')
 <div class="card max-w-4xl mx-auto p-6">
     <h1 class="text-2xl font-bold mb-6">Chỉnh sửa chương</h1>
-    <form action="{{ route('admin.chapters.update', [$manga, $chapter]) }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('admin.chapters.update', [$manga, $chapter]) }}" method="POST" enctype="multipart/form-data" data-keep>
         @csrf
         @method('PUT')
         <div class="mb-4">
@@ -12,7 +12,7 @@
             @error('number')<p class="text-red-600 text-sm">{{ $message }}</p>@enderror
         </div>
         <div class="mb-4">
-            <label class="block font-semibold mb-1">Tiêu đề</label>
+            <label class="block font-semibold mb-1">Tiêu đề (tuỳ chọn)</label>
             <input type="text" name="title" class="w-full border rounded p-2" value="{{ old('title', $chapter->title) }}">
             @error('title')<p class="text-red-600 text-sm">{{ $message }}</p>@enderror
         </div>
@@ -28,7 +28,7 @@
                 <div class="relative">
                     <img src="{{ $page->url }}" loading="lazy" class="object-cover h-40 w-full rounded" alt="page">
                     <label class="absolute top-1 right-1 bg-white rounded p-1 shadow">
-                        <input type="checkbox" name="delete_pages[]" value="{{ $page->id }}"> Xoá
+                        <input type="checkbox" name="delete_pages[]" value="{{ $page->id }}" @checked(in_array($page->id, old('delete_pages', [])))> Xoá
                     </label>
                 </div>
             @endforeach
@@ -43,7 +43,7 @@
 
         <div class="mb-6">
             <label class="block font-semibold mb-1">Hoặc dán URL ảnh (mỗi dòng 1 URL, theo thứ tự thêm)</label>
-            <textarea name="page_urls" rows="6" class="w-full border rounded p-2" placeholder="https://drive.google.com/uc?id=..."></textarea>
+            <textarea name="page_urls" rows="6" class="w-full border rounded p-2" placeholder="https://drive.google.com/uc?id=...">{{ old('page_urls') }}</textarea>
             @error('page_urls')<p class="text-red-600 text-sm">{{ $message }}</p>@enderror
         </div>
 

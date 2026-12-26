@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\DriveScript;
 use App\Services\GoogleDrive;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -32,6 +33,24 @@ class GoogleDriveController extends Controller
             report($e);
 
             return $settings->with('error', GoogleDrive::explain($e));
+        }
+
+        return $settings->with('success', 'Đã kết nối Google Drive. Ảnh tải lên từ giờ sẽ được lưu vào Drive.');
+    }
+
+    public function script(Request $request, DriveScript $script)
+    {
+        $data = $request->validate(
+            ['script_url' => ['required', 'string', 'max:500', DriveScript::URL_RULE]],
+            ['script_url.regex' => 'Địa chỉ phải có dạng https://script.google.com/macros/s/.../exec']
+        );
+        $settings = redirect()->route('admin.settings.edit');
+        try {
+            $script->connect($data['script_url']);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return $settings->withInput()->with('error', GoogleDrive::explain($e));
         }
 
         return $settings->with('success', 'Đã kết nối Google Drive. Ảnh tải lên từ giờ sẽ được lưu vào Drive.');

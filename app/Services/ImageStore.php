@@ -15,8 +15,13 @@ class ImageStore
     /** Loại ảnh và dung lượng tối đa (KB) được nhận */
     public const RULES = ['image', 'mimes:jpg,jpeg,png,webp,gif', 'max:20480'];
 
-    public function __construct(public readonly GoogleDrive $drive)
+    public function __construct(private GoogleDrive $drive, private DriveScript $script)
     {
+    }
+
+    public function toDrive(): bool
+    {
+        return $this->script->connected() || $this->drive->connected();
     }
 
     public function cover(UploadedFile $file, Manga $manga): string
@@ -32,13 +37,18 @@ class ImageStore
     /** Tạo sẵn thư mục của chương, để các ảnh gửi lên cùng lúc không tạo trùng thư mục */
     public function prepare(Chapter $chapter): void
     {
-        if ($this->drive->connected()) {
+        if ($this->script->connected()) {
+            $this->script->prepare($this->folders($chapter->manga, $chapter));
+        } elseif ($this->drive->connected()) {
             $this->drive->folder($this->folders($chapter->manga, $chapter));
         }
     }
 
     private function store(UploadedFile $file, string $name, array $folders): string
     {
+        if ($this->script->connected()) {
+            return $this->script->upload($file, $name . '.' . $file->extension(), $folders);
+        }
         if ($this->drive->connected()) {
             return $this->drive->upload($file, $name . '.' . $file->extension(), $folders);
         }

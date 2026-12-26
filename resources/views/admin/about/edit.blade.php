@@ -3,7 +3,7 @@
 @section('title', 'Trang giới thiệu')
 
 @section('content')
-<form action="{{ route('admin.about.update') }}" method="POST" class="card p-6 max-w-3xl">
+<form action="{{ route('admin.about.update') }}" method="POST" class="card p-6 max-w-3xl" data-keep>
     @csrf
     @method('PUT')
     <label class="block font-semibold mb-1" for="about">Nội dung</label>

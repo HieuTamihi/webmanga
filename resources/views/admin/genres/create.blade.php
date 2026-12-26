@@ -5,7 +5,7 @@
 @section('content')
     <h2 class="text-2xl font-bold mb-6">Thêm thể loại</h2>
 
-    <form action="{{ route('admin.genres.store') }}" method="POST" class="card p-6 w-full max-w-lg">
+    <form action="{{ route('admin.genres.store') }}" method="POST" class="card p-6 w-full max-w-lg" data-keep>
         @csrf
         <div class="mb-4">
             <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Tên thể loại</label>

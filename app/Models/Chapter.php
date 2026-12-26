@@ -16,10 +16,10 @@ class Chapter extends Model
         'content',
     ];
 
-    /** Chương đăng trong 3 ngày gần đây */
+    /** Chương được thêm trong hôm nay, tính theo giờ Việt Nam */
     public function getIsNewAttribute(): bool
     {
-        return (bool) $this->created_at?->gte(now()->subDays(3));
+        return (bool) $this->created_at?->gte(Manga::today());
     }
 
     public function manga()

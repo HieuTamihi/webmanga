@@ -128,7 +128,8 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (12, '2026_12_24_000000_add_author_status_views_to_mangas_table', 2),
 (13, '2026_12_26_000000_add_comments_rankings_and_uploads', 3),
 (14, '2026_12_26_100000_add_chapter_id_to_comments_table', 4),
-(15, '2026_12_26_200000_add_privacy_to_settings_table', 5);
+(15, '2026_12_26_200000_add_privacy_to_settings_table', 5),
+(16, '2026_12_26_300000_add_drive_script_url_to_settings_table', 5);
 
 -- --------------------------------------------------------
 
@@ -189,6 +190,7 @@ CREATE TABLE `settings` (
   `about` text DEFAULT NULL,
   `privacy` text DEFAULT NULL,
   `drive_refresh_token` text DEFAULT NULL,
+  `drive_script_url` varchar(500) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -336,7 +338,7 @@ ALTER TABLE `mangas`
 -- AUTO_INCREMENT cho bảng `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT cho bảng `pages`

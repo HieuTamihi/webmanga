@@ -39,7 +39,7 @@
                 @if ($logoUrl)
                     <img src="{{ $logoUrl }}" alt="">
                 @else
-                    <x-duck name="vui" />
+                    <img src="{{ asset('logo-vit.svg') }}" alt="" width="120" height="124" class="duck">
                 @endif
                 <span>{{ $siteTitle }}</span>
             </a>

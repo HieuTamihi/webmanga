@@ -66,7 +66,8 @@ class MangaTest extends TestCase
         Manga::create(['title' => 'Truyện B']);
         foreach ([1, 2, 3] as $number) {
             $chapter = $manga->chapters()->create(['number' => $number]);
-            $chapter->forceFill(['created_at' => now()->subDays($number === 3 ? 1 : 10)])->save();
+            // 0 giờ 30 hôm nay và 23 giờ 30 hôm qua theo giờ Việt Nam
+            $chapter->forceFill(['created_at' => Manga::today()->addMinutes($number === 3 ? 30 : -30)->utc()])->save();
         }
 
         $this->get('/')->assertOk()->assertViewHas('stories', function ($stories) {
@@ -75,6 +76,24 @@ class MangaTest extends TestCase
             return $b->latestChapters->isEmpty()
                 && $a->latestChapters->pluck('is_new', 'number')->all() === [3 => true, 2 => false];
         });
+    }
+
+    public function test_story_list_puts_latest_chapter_first(): void
+    {
+        $genre = Genre::create(['name' => 'Cổ đại']);
+        foreach (['A', 'B', 'C', 'D'] as $title) {
+            Manga::create(['title' => $title])->genres()->attach($genre);
+            $this->travel(1)->hours();
+        }
+        foreach (['B', 'C', 'A'] as $title) {
+            Manga::firstWhere('title', $title)->chapters()->create(['number' => 1]);
+            $this->travel(1)->hours();
+        }
+
+        foreach (['/', "/?genre={$genre->id}", '/?status=ongoing'] as $url) {
+            $this->get($url)->assertOk()->assertViewHas('stories', fn ($stories) => $stories->pluck('title')->all() === ['A', 'C', 'B', 'D']);
+        }
+        $this->get('/')->assertViewHas('newest', fn ($newest) => $newest->pluck('title')->all() === ['D', 'C', 'B', 'A']);
     }
 
     public function test_search_matches_author(): void

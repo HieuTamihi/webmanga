@@ -6,6 +6,7 @@ use App\Models\Genre;
 use App\Models\Manga;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\DriveScript;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
@@ -128,6 +129,55 @@ class UploadTest extends TestCase
         $this->start(['number' => 1])->assertStatus(502)->assertJson(['message' => 'Google Drive báo: Drive API has not been used']);
         $this->delete(route('admin.drive.disconnect'));
         $this->assertNull(Setting::sole()->drive_refresh_token);
+    }
+
+    public function test_images_go_through_apps_script(): void
+    {
+        $url = 'https://script.google.com/macros/s/AKfy_-1/exec';
+        $this->put(route('admin.drive.script'), ['script_url' => 'https://example.com/exec'])->assertSessionHasErrors('script_url');
+
+        $reply = '<html>Đăng nhập</html>';
+        Http::fake([$url => function () use (&$reply) {
+            return Http::response($reply);
+        }]);
+        $this->put(route('admin.drive.script'), ['script_url' => $url])->assertSessionHas('error');
+        $this->assertNull(Setting::first()?->drive_script_url);
+
+        $reply = ['ok' => true, 'id' => 'anh1'];
+        $this->put(route('admin.drive.script'), ['script_url' => $url])->assertSessionHas('success');
+        $id = $this->start(['number' => 1])->assertOk()->json('id');
+        $this->sendPage($id, 1)->assertOk();
+        $this->assertSame('https://drive.google.com/thumbnail?id=anh1&sz=w1600', $this->manga->chapters()->sole()->pages()->sole()->image_path);
+        preg_match('/KEY = "(\w+)"/', app(DriveScript::class)->code(), $key);
+        Http::assertSent(fn (Request $request) => ($request['name'] ?? '') === '001.png' && $request['key'] === $key[1]
+            && $request['folders'][1] === ['key' => "chapter-{$id}", 'name' => 'Chương 1'] && base64_decode($request['image']) === $this->image()->getContent());
+        $this->assertSame([], Storage::disk('public')->allFiles());
+
+        $reply = ['error' => 'Hết dung lượng'];
+        $this->sendPage($id, 2)->assertStatus(502)->assertJson(['message' => 'Apps Script báo: Hết dung lượng']);
+        $this->delete(route('admin.drive.disconnect'));
+        $this->assertNull(Setting::sole()->drive_script_url);
+    }
+
+    public function test_forms_keep_input_and_chapter_title_is_optional(): void
+    {
+        $genre = Genre::create(['name' => 'Hài']);
+        $create = route('admin.mangas.create');
+        $this->from($create)->post(route('admin.mangas.store'), ['status' => 'ongoing', 'genres' => [$genre->id], 'page_urls' => 'https://a.test/1.jpg', 'cover_url' => 'https://a.test/b.jpg'])
+            ->assertRedirect($create)->assertSessionHasErrors(['title' => 'Bạn chưa nhập tiêu đề.']);
+        $this->get($create)->assertSee('https://a.test/1.jpg')->assertSee('value="' . $genre->id . '" checked', false);
+
+        $keep = ['X-Keep-Form' => '1'];
+        $this->postJson(route('admin.mangas.store'), ['title' => 'B', 'status' => 'ongoing'], $keep)
+            ->assertStatus(422)->assertJsonPath('errors.genres.0', 'Bạn chưa chọn thể loại nào.');
+
+        $this->get(route('admin.chapters.create', $this->manga))->assertOk()->assertSee('value="1"', false);
+        $this->postJson(route('admin.chapters.store', $this->manga), ['number' => 1, 'page_urls' => 'https://a.test/1.jpg'], $keep)
+            ->assertOk()->assertExactJson(['redirect' => route('admin.mangas.edit', $this->manga)]);
+        $chapter = $this->manga->chapters()->sole();
+        $this->assertNull($chapter->title);
+        $this->put(route('admin.chapters.update', [$this->manga, $chapter]), ['number' => 2, 'title' => ''])->assertSessionHasNoErrors();
+        $this->assertSame([2, null], [$chapter->fresh()->number, $chapter->fresh()->title]);
     }
 
     public function test_logo_can_be_replaced_and_removed(): void

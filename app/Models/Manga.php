@@ -37,8 +37,8 @@ class Manga extends Model
         return !$cover || Str::startsWith($cover, ['http://', 'https://']) ? $cover : asset('storage/' . $cover);
     }
 
-    /** Hôm nay theo giờ Việt Nam, để bảng xếp hạng ngày sang trang lúc 0 giờ */
-    private static function today(): Carbon
+    /** Hôm nay theo giờ Việt Nam, để bảng xếp hạng ngày và nhãn "Mới" sang ngày lúc 0 giờ */
+    public static function today(): Carbon
     {
         return now('Asia/Ho_Chi_Minh')->startOfDay();
     }

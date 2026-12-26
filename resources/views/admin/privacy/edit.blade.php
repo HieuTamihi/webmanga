@@ -3,7 +3,7 @@
 @section('title', 'Chính sách bảo mật')
 
 @section('content')
-<form action="{{ route('admin.privacy.update') }}" method="POST" class="card p-6 max-w-3xl">
+<form action="{{ route('admin.privacy.update') }}" method="POST" class="card p-6 max-w-3xl" data-keep>
     @csrf
     @method('PUT')
     <label class="block font-semibold mb-1" for="privacy">Nội dung</label>

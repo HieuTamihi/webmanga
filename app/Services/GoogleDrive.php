@@ -67,6 +67,7 @@ class GoogleDrive
         $setting->forceFill(['drive_refresh_token' => $token['refresh_token']])->save();
         try {
             $this->rootFolder();
+            $setting->forceFill(['drive_script_url' => null])->save();
         } catch (\Throwable $e) {
             $setting->forceFill(['drive_refresh_token' => $previous])->save();
             throw $e;
@@ -75,7 +76,7 @@ class GoogleDrive
 
     public function disconnect(): void
     {
-        Setting::first()?->forceFill(['drive_refresh_token' => null])->save();
+        Setting::first()?->forceFill(['drive_refresh_token' => null, 'drive_script_url' => null])->save();
     }
 
     /**
@@ -190,7 +191,7 @@ class GoogleDrive
             ->throw();
     }
 
-    private function http(): PendingRequest
+    public static function http(): PendingRequest
     {
         // XAMPP trên Windows thường thiếu bộ chứng chỉ SSL, nên dùng kho chứng chỉ của Windows
         return Http::withOptions(PHP_OS_FAMILY === 'Windows' && defined('CURLSSLOPT_NATIVE_CA')

@@ -47,9 +47,9 @@
             <div class="synopsis">{{ $manga->description ?: 'Truyện chưa có phần giới thiệu.' }}</div>
             <dl class="manga-dates">
                 <dt>Cập nhật</dt>
-                <dd>{{ $updatedAt?->format('d/m/Y') ?? '—' }}</dd>
+                <dd>{{ $updatedAt?->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y') ?? '—' }}</dd>
                 <dt>Ngày đăng</dt>
-                <dd>{{ $manga->created_at?->format('d/m/Y') ?? '—' }}</dd>
+                <dd>{{ $manga->created_at?->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y') ?? '—' }}</dd>
             </dl>
         </aside>
 
@@ -61,7 +61,7 @@
                     <b>Chương {{ $chapter->number }}</b>
                     <span>{{ $chapter->title }}</span>
                     @if ($chapter->created_at)
-                        <time datetime="{{ $chapter->created_at->toDateString() }}">{{ $chapter->created_at->format('d/m/Y') }}</time>
+                        <time datetime="{{ $chapter->created_at->timezone('Asia/Ho_Chi_Minh')->toDateString() }}">{{ $chapter->created_at->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y') }}</time>
                     @endif
                 </a>
             @empty

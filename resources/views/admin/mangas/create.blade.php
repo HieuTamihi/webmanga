@@ -3,7 +3,7 @@
 @section('content')
 <div class="card max-w-4xl mx-auto p-6">
     <h1 class="text-2xl font-bold mb-6">Thêm truyện mới</h1>
-    <form action="{{ route('admin.mangas.store') }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('admin.mangas.store') }}" method="POST" enctype="multipart/form-data" data-keep>
         @csrf
         <div class="mb-4">
             <label class="block font-semibold mb-1">Tiêu đề</label>
@@ -29,7 +29,7 @@
             <div class="grid grid-cols-2 gap-2">
                 @foreach($genres as $genre)
                     <label class="flex items-center space-x-2">
-                        <input type="checkbox" name="genres[]" value="{{ $genre->id }}">
+                        <input type="checkbox" name="genres[]" value="{{ $genre->id }}" @checked(in_array($genre->id, old('genres', [])))>
                         <span>{{ $genre->name }}</span>
                     </label>
                 @endforeach
@@ -42,9 +42,10 @@
         <div class="mb-4">
             <label class="block font-semibold mb-1">Số chương</label>
             <input type="number" name="chapter_number" class="w-full border rounded p-2" value="{{ old('chapter_number') }}" min="1">
+            @error('chapter_number')<p class="text-red-600 text-sm">{{ $message }}</p>@enderror
         </div>
         <div class="mb-4">
-            <label class="block font-semibold mb-1">Tiêu đề chương</label>
+            <label class="block font-semibold mb-1">Tiêu đề chương (tuỳ chọn)</label>
             <input type="text" name="chapter_title" class="w-full border rounded p-2" value="{{ old('chapter_title') }}">
         </div>
         <div class="mb-4">
@@ -53,7 +54,7 @@
         </div>
         <div class="mb-4">
             <label class="block font-semibold mb-1">Hoặc dán URL ảnh (mỗi dòng 1 URL, theo thứ tự trang)</label>
-            <textarea name="page_urls" rows="6" class="w-full border rounded p-2" placeholder="https://drive.google.com/uc?id=..."></textarea>
+            <textarea name="page_urls" rows="6" class="w-full border rounded p-2" placeholder="https://drive.google.com/uc?id=...">{{ old('page_urls') }}</textarea>
             @error('page_urls')<p class="text-red-600 text-sm">{{ $message }}</p>@enderror
         </div>
         <button type="submit" class="btn btn-primary">Lưu truyện</button>

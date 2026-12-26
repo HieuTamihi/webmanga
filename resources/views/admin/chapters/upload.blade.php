@@ -10,8 +10,8 @@
     @if ($toDrive)
         <p class="note note-ok">Ảnh sẽ được lưu vào Google Drive đã kết nối.</p>
     @else
-        <p class="note note-warn">Chưa kết nối Google Drive nên ảnh sẽ lưu trên máy chủ web.
-            <a href="{{ route('admin.settings.edit') }}#google-drive" class="underline">Kết nối Google Drive</a></p>
+        <p class="note note-warn">Ảnh sẽ được lưu trên máy chủ web. Muốn lưu vào Drive thì
+            <a href="{{ route('admin.settings.edit') }}#google-drive" class="underline">kết nối Google Drive</a>.</p>
         @unless (file_exists(public_path('storage')))
             <p class="note note-error">Ảnh lưu trên máy chủ sẽ chưa hiện được. Hãy chạy một lần lệnh <code>php artisan storage:link</code>.</p>
         @endunless

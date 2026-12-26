@@ -12,7 +12,8 @@ class SettingController extends Controller
     {
         $setting = \App\Models\Setting::first();
         $drive = app(\App\Services\GoogleDrive::class);
-        return view('admin.settings.edit', compact('setting', 'drive'));
+        $script = app(\App\Services\DriveScript::class);
+        return view('admin.settings.edit', compact('setting', 'drive', 'script'));
     }
 
     public function update(\Illuminate\Http\Request $request)

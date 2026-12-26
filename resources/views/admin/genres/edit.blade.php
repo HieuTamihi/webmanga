@@ -5,7 +5,7 @@
 @section('content')
     <h2 class="text-2xl font-bold mb-6">Sửa thể loại</h2>
 
-    <form action="{{ route('admin.genres.update', $genre) }}" method="POST" class="card p-6 w-full max-w-lg">
+    <form action="{{ route('admin.genres.update', $genre) }}" method="POST" class="card p-6 w-full max-w-lg" data-keep>
         @csrf
         @method('PUT')
         <div class="mb-4">

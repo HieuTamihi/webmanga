@@ -24,7 +24,7 @@ class ChapterUploadController extends Controller
         return view('admin.chapters.upload', [
             'manga' => $manga,
             'existing' => $manga->chapters()->pluck('number'),
-            'toDrive' => $this->images->drive->connected(),
+            'toDrive' => $this->images->toDrive(),
         ]);
     }
 

@@ -58,7 +58,7 @@ class Setting extends Model
             TEXT;
     }
 
-    protected $hidden = ['drive_refresh_token'];
+    protected $hidden = ['drive_refresh_token', 'drive_script_url'];
 
     protected $casts = ['drive_refresh_token' => 'encrypted'];
 }

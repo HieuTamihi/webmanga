@@ -27,7 +27,7 @@
 <body class="admin">
     <aside class="side">
         <div class="side-brand">
-            <img src="{{ $setting?->logo ? asset('storage/' . $setting->logo) : asset('stickers/vui.svg') }}" alt="">
+            <img src="{{ $setting?->logo ? asset('storage/' . $setting->logo) : asset('logo-vit.svg') }}" alt="">
             <span>{{ $siteTitle }}</span>
         </div>
         <nav aria-label="Quản trị">
@@ -59,6 +59,7 @@
             @yield('content')
         </main>
     </div>
+    <script src="{{ asset('js/admin-form.js') }}?v={{ filemtime(public_path('js/admin-form.js')) }}"></script>
     @stack('scripts')
 </body>
 </html>

@@ -37,7 +37,7 @@ Route::get('/chinh-sach-bao-mat', [FrontManga::class, 'privacy'])->name('privacy
 Route::get('/search', [FrontManga::class, 'search'])->name('search');
 
 // Admin routes
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'admin', 'form.json'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', function () {
         return view('admin.dashboard');
     })->name('dashboard');
@@ -57,6 +57,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Google Drive
     Route::get('/drive/connect', [\App\Http\Controllers\Admin\GoogleDriveController::class, 'connect'])->name('drive.connect');
     Route::get('/drive/callback', [\App\Http\Controllers\Admin\GoogleDriveController::class, 'callback'])->name('drive.callback');
+    Route::put('/drive/script', [\App\Http\Controllers\Admin\GoogleDriveController::class, 'script'])->name('drive.script');
     Route::delete('/drive', [\App\Http\Controllers\Admin\GoogleDriveController::class, 'disconnect'])->name('drive.disconnect');
 
     // Comments
